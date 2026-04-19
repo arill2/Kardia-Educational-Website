@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kardia — Sistem Peredaran Darah Manusia</title>
+<meta name="description" content="Platform belajar interaktif sistem peredaran darah manusia. Pelajari jantung, pembuluh darah, dan alur peredaran darah secara visual dan menyenangkan.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080810;
+  --surface: #0f0f1a;
+  --surface2: #161624;
+  --surface3: #1e1e30;
+  --border: rgba(255,255,255,0.06);
+  --border-hover: rgba(255,255,255,0.15);
+  --red: #e8453c;
+  --red-light: #ff6b63;
+  --red-dim: rgba(232,69,60,0.12);
+  --red-glow: rgba(232,69,60,0.4);
+  --blue: #4da6ff;
+  --blue-dim: rgba(77,166,255,0.12);
+  --blue-glow: rgba(77,166,255,0.3);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --teal: #2dd4bf;
+  --teal-dim: rgba(45,212,191,0.12);
+  --orange: #fb923c;
+  --text: #f4f2ef;
+  --text-muted: rgba(244,242,239,0.5);
+  --text-dim: rgba(244,242,239,0.28);
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 20px 60px rgba(0,0,0,0.5);
+  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--red), var(--purple)); border-radius: 3px; }
+
+/* === NAV === */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 18px 48px;
+  display: flex; justify-content: space-between; align-items: center;
+  backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(8,8,16,0.75);
+  border-bottom: 1px solid var(--border);
+  transition: var(--transition);
+}
+nav.scrolled {
+  padding: 14px 48px;
+  background: rgba(8,8,16,0.92);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 900;
+  background: linear-gradient(135deg, var(--red), var(--red-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px;
+}
+.nav-logo-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red);
+  animation: pulse 2s ease infinite;
+  -webkit-text-fill-color: initial;
+}
+.nav-links { display: flex; gap: 36px; align-items: center; }
+.nav-links a {
+  color: var(--text-muted); text-decoration: none;
+  font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase;
+  transition: var(--transition); position: relative; padding-bottom: 2px;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: 0; left: 0;
+  width: 0; height: 1px; background: var(--red);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-links a:hover::after { width: 100%; }
+
+/* === HAMBURGER BUTTON === */
+.hamburger {
+  display: none;
+  flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 8px; margin: -8px;
+  background: none; border: none;
+  z-index: 200;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--text); border-radius: 2px;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* === MOBILE NAV DRAWER === */
+.mobile-nav {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 150;
+  background: rgba(8,8,16,0.97);
+  backdrop-filter: blur(24px);
+  flex-direction: column;
+  justify-content: center; align-items: center;
+  gap: 0;
+  opacity: 0;
+  transform: translateY(-16px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+.mobile-nav.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+.mobile-nav-inner {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px; width: 100%;
+  padding: 0 24px;
+}
+.mobile-nav a {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 320px;
+  padding: 18px 24px;
+  color: var(--text-muted);
+  text-decoration: none; font-size: 18px;
+  font-weight: 400; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  transition: all 0.2s ease;
+  text-align: center;
+}
+.mobile-nav a:first-child { border-top: 1px solid var(--border); }
+.mobile-nav a:hover, .mobile-nav a:active {
+  color: var(--text);
+  background: rgba(232,69,60,0.07);
+  padding-left: 32px;
+}
+.mobile-nav-logo {
+  font-family: var(--font-display);
+  font-size: 32px; font-weight: 900;
+  background: linear-gradient(135deg, var(--red), var(--red-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 40px;
+}
+.mobile-nav-footer {
+  margin-top: 40px;
+  font-size: 12px; color: var(--text-dim);
+  text-align: center; letter-spacing: 1px;
+}
+
+/* === HERO === */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 120px 48px 80px;
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+}
+.hero-glow-1 {
+  position: absolute; top: -150px; right: -150px;
+  width: 750px; height: 750px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,69,60,0.18) 0%, transparent 65%);
+  animation: glowFloat 8s ease-in-out infinite;
+}
+.hero-glow-2 {
+  position: absolute; bottom: -200px; left: -100px;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(77,166,255,0.1) 0%, transparent 65%);
+  animation: glowFloat 10s ease-in-out infinite reverse;
+}
+.hero-glow-3 {
+  position: absolute; top: 40%; left: 35%;
+  width: 400px; height: 400px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 65%);
+  animation: glowFloat 12s ease-in-out infinite 2s;
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+.hero-content { max-width: 660px; position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 100px;
+  background: var(--red-dim); border: 1px solid rgba(232,69,60,0.25);
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--red); margin-bottom: 28px;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--red); animation: pulse 1.5s ease infinite;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(54px, 7.5vw, 96px);
+  line-height: 0.95; font-weight: 900;
+  margin-bottom: 28px; letter-spacing: -3px;
+}
+.hero-title em { font-style: italic; color: var(--red); }
+.hero-title .blue-text { color: var(--blue); font-style: normal; }
+.hero-desc {
+  font-size: 16px; color: var(--text-muted);
+  max-width: 500px; margin-bottom: 44px; line-height: 1.85;
+}
+.hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--red), #c43530);
+  color: #fff; padding: 15px 30px; border-radius: var(--radius-sm);
+  text-decoration: none; font-size: 14px; font-weight: 600;
+  transition: var(--transition); letter-spacing: 0.3px;
+  box-shadow: 0 8px 32px rgba(232,69,60,0.3);
+}
+.hero-cta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 48px rgba(232,69,60,0.45);
+}
+.hero-cta svg { transition: transform 0.3s; }
+.hero-cta:hover svg { transform: translateX(4px); }
+.hero-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--text-muted); font-size: 14px;
+  text-decoration: none; transition: color 0.2s;
+}
+.hero-secondary:hover { color: var(--text); }
+.hero-stats {
+  position: absolute; right: 48px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 1;
+}
+.hero-stat-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  transition: var(--transition);
+  min-width: 130px;
+}
+.hero-stat-card:hover {
+  border-color: var(--border-hover);
+  background: rgba(255,255,255,0.05);
+  transform: translateX(-4px);
+}
+.hero-stat-num {
+  font-family: var(--font-display);
+  font-size: 44px; font-weight: 900; line-height: 1;
+}
+.hero-stat-num.red { color: var(--red); text-shadow: 0 0 30px var(--red-glow); }
+.hero-stat-num.blue { color: var(--blue); text-shadow: 0 0 30px var(--blue-glow); }
+.hero-stat-num.purple { color: var(--purple); }
+.hero-stat-lbl { font-size: 10px; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+.hero-scroll {
+  position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--text-dim); font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  z-index: 1;
+}
+.hero-scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(180deg, transparent, var(--text-dim));
+  animation: scrollLine 2s ease infinite;
+}
+
+/* === SECTIONS === */
+section { padding: 110px 48px; }
+.section-tag {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--red); margin-bottom: 18px;
+}
+.section-tag::before { content: ''; display: inline-block; width: 28px; height: 1px; background: var(--red); }
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5.5vw, 62px);
+  font-weight: 900; line-height: 1.02;
+  letter-spacing: -2px; margin-bottom: 64px;
+}
+.section-title em { font-style: italic; }
+
+/* === JANTUNG === */
+#jantung { background: var(--surface); }
+.jantung-intro {
+  max-width: 600px; margin-bottom: 56px;
+  font-size: 16px; color: var(--text-muted); line-height: 1.85;
+}
+.heart-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items: start; }
+
+.chambers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chamber-card {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  cursor: pointer; transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.chamber-card::before {
+  content: ''; position: absolute; inset: 0;
+  opacity: 0; transition: opacity 0.3s;
+}
+.chamber-card.co2::before { background: linear-gradient(135deg, rgba(77,166,255,0.1) 0%, transparent 60%); }
+.chamber-card.o2::before { background: linear-gradient(135deg, rgba(232,69,60,0.1) 0%, transparent 60%); }
+.chamber-card:hover::before, .chamber-card.active::before { opacity: 1; }
+.chamber-card:hover, .chamber-card.active {
+  border-color: rgba(255,255,255,0.18);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+.chamber-card.active.co2 { border-color: var(--blue); box-shadow: 0 0 24px rgba(77,166,255,0.15); }
+.chamber-card.active.o2 { border-color: var(--red); box-shadow: 0 0 24px rgba(232,69,60,0.15); }
+.chamber-tag { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+.chamber-tag.co2 { color: var(--blue); }
+.chamber-tag.o2 { color: var(--red); }
+.chamber-name { font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 4px; line-height: 1.2; }
+.chamber-latin { font-size: 11px; color: var(--text-muted); font-style: italic; }
+
+.chamber-detail {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px;
+  margin-top: 14px; transition: var(--transition); min-height: 140px;
+}
+.chamber-detail h3 {
+  font-family: var(--font-display); font-size: 20px; font-weight: 700;
+  margin-bottom: 12px; line-height: 1.3; color: var(--text);
+}
+.chamber-detail p { font-size: 14px; color: var(--text-muted); line-height: 1.85; }
+.chamber-detail .hl { color: var(--text); font-weight: 500; }
+
+.katup-section { margin-top: 36px; }
+.katup-section-title {
+  font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--text-dim); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.katup-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.katup-list { display: flex; flex-direction: column; gap: 6px; }
+.katup-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 16px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer; transition: var(--transition);
+}
+.katup-item:hover {
+  border-color: rgba(167,139,250,0.4);
+  background: var(--purple-dim);
+  transform: translateX(4px);
+}
+.katup-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--purple); flex-shrink: 0;
+  box-shadow: 0 0 8px rgba(167,139,250,0.5);
+}
+.katup-name { font-size: 14px; font-weight: 500; }
+.katup-loc { font-size: 11px; color: var(--text-muted); margin-left: auto; white-space: nowrap; }
+.katup-info-box {
+  margin-top: 10px; padding: 16px 18px;
+  background: rgba(167,139,250,0.07);
+  border: 1px solid rgba(167,139,250,0.2);
+  border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text-muted); line-height: 1.8;
+  display: none; animation: fadeIn 0.3s ease;
+}
+
+/* Heart SVG Diagram */
+.heart-diagram {
+  position: sticky; top: 100px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px;
+  box-shadow: var(--shadow);
+}
+.heart-diagram-title {
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-dim); text-align: center; margin-bottom: 20px;
+}
+.heart-diagram svg { width: 100%; height: auto; }
+.heart-anim { animation: heartbeat 1.8s ease infinite; transform-origin: center; }
+.heart-anim-slow { animation: heartbeat 2.4s ease infinite 0.3s; transform-origin: center; }
+
+/* === KOMPONEN DARAH (NEW SECTION) === */
+#komponen { background: var(--bg); }
+.komponen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.komponen-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px;
+  transition: var(--transition); cursor: default; position: relative; overflow: hidden;
+}
+.komponen-card::after {
+  content: ''; position: absolute;
+  top: -50%; right: -50%; width: 100%; height: 100%;
+  border-radius: 50%; opacity: 0;
+  transition: opacity 0.4s;
+}
+.komponen-card.red-card::after { background: radial-gradient(circle, rgba(232,69,60,0.08), transparent 70%); }
+.komponen-card.white-card::after { background: radial-gradient(circle, rgba(255,255,255,0.04), transparent 70%); }
+.komponen-card.plasma-card::after { background: radial-gradient(circle, rgba(251,146,60,0.08), transparent 70%); }
+.komponen-card.trombosit-card::after { background: radial-gradient(circle, rgba(167,139,250,0.08), transparent 70%); }
+.komponen-card:hover::after { opacity: 1; }
+.komponen-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 48px rgba(0,0,0,0.4);
+}
+.komponen-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 18px; font-size: 22px;
+}
+.komponen-icon.red { background: var(--red-dim); }
+.komponen-icon.white { background: rgba(255,255,255,0.05); }
+.komponen-icon.orange { background: rgba(251,146,60,0.12); }
+.komponen-icon.purple { background: var(--purple-dim); }
+.komponen-title { font-family: var(--font-display); font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+.komponen-latin { font-size: 12px; color: var(--text-muted); font-style: italic; margin-bottom: 14px; }
+.komponen-desc { font-size: 13px; color: var(--text-muted); line-height: 1.8; }
+.komponen-stat {
+  display: flex; align-items: baseline; gap: 6px;
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.komponen-stat-num { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+.komponen-stat-num.red { color: var(--red); }
+.komponen-stat-num.white { color: var(--text); }
+.komponen-stat-num.orange { color: var(--orange); }
+.komponen-stat-num.purple { color: var(--purple); }
+.komponen-stat-label { font-size: 11px; color: var(--text-dim); }
+
+/* === PEMBULUH === */
+#pembuluh { background: var(--surface); }
+.vessel-tabs {
+  display: flex; gap: 4px; margin-bottom: 44px;
+  background: var(--surface2); border-radius: var(--radius-sm); padding: 4px;
+  width: fit-content;
+}
+.vessel-tab {
+  padding: 10px 22px; border-radius: 6px;
+  cursor: pointer; font-size: 13px;
+  color: var(--text-muted); transition: var(--transition);
+  border: none; background: none; font-family: var(--font-body); font-weight: 400;
+}
+.vessel-tab.active {
+  background: var(--surface3); color: var(--text);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+.vessel-comparison { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 40px; }
+.vessel-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 26px;
+  transition: var(--transition);
+}
+.vessel-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.4); }
+.vessel-card.v-red { border-top: 2px solid var(--red); }
+.vessel-card.v-blue { border-top: 2px solid var(--blue); }
+.vessel-card.v-teal { border-top: 2px solid var(--teal); }
+.vessel-card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.vessel-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.vessel-icon.red { background: var(--red-dim); }
+.vessel-icon.blue { background: var(--blue-dim); }
+.vessel-icon.teal { background: var(--teal-dim); }
+.vessel-card-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+.vessel-card-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.vessel-props { display: flex; flex-direction: column; gap: 0; }
+.vessel-prop {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.vessel-prop:last-child { border-bottom: none; }
+.prop-label { color: var(--text-muted); flex-shrink: 0; }
+.prop-value { color: var(--text); text-align: right; max-width: 56%; line-height: 1.45; }
+
+.vessel-note {
+  padding: 20px 26px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13px; line-height: 1.85; color: var(--text-muted);
+}
+.vessel-note strong { color: var(--text); font-weight: 600; }
+
+/* === ALUR === */
+#alur { background: var(--bg); }
+.alur-toggle { display: flex; gap: 10px; margin-bottom: 52px; }
+.alur-btn {
+  padding: 11px 26px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: none; color: var(--text-muted);
+  cursor: pointer; font-family: var(--font-body);
+  font-size: 14px; font-weight: 400;
+  transition: var(--transition);
+}
+.alur-btn:hover { border-color: var(--border-hover); color: var(--text); }
+.alur-btn.active {
+  background: linear-gradient(135deg, var(--red), #c43530);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 6px 24px rgba(232,69,60,0.3);
+}
+.alur-btn.active-blue {
+  background: linear-gradient(135deg, var(--blue), #2980d4);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 6px 24px rgba(77,166,255,0.3);
+}
+.alur-content { display: none; }
+.alur-content.active { display: block; animation: fadeIn 0.4s ease; }
+.alur-desc {
+  font-size: 15px; color: var(--text-muted);
+  margin-bottom: 40px; max-width: 560px; line-height: 1.85;
+  padding: 20px 24px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); border-left: 3px solid var(--red);
+}
+.alur-desc.blue { border-left-color: var(--blue); }
+
+.flow-steps { display: flex; flex-direction: column; max-width: 680px; }
+.flow-step { display: flex; gap: 24px; align-items: flex-start; }
+.flow-step-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 48px; }
+.flow-num {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid rgba(232,69,60,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  color: var(--red); background: var(--red-dim); flex-shrink: 0;
+}
+.flow-num.blue { color: var(--blue); background: var(--blue-dim); border-color: rgba(77,166,255,0.3); }
+.flow-line { width: 1px; flex: 1; min-height: 28px; background: var(--border); }
+.flow-body { padding-bottom: 36px; flex: 1; padding-top: 10px; }
+.flow-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+.flow-desc { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+.flow-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 100px;
+  font-size: 11px; margin-top: 10px; font-weight: 500; letter-spacing: 0.3px;
+}
+.flow-badge.red { background: var(--red-dim); color: #e87a76; border: 1px solid rgba(232,69,60,0.2); }
+.flow-badge.blue { background: var(--blue-dim); color: #7ab8ff; border: 1px solid rgba(77,166,255,0.2); }
+
+/* === TRANSFUSI DARAH === */
+#transfusi { background: var(--bg); }
+.transfusi-intro {
+  max-width: 680px; margin-bottom: 56px;
+  font-size: 15px; color: var(--text-muted); line-height: 1.9;
+}
+.transfusi-intro strong { color: var(--text); font-weight: 500; }
+
+/* Accordion / Sub-sections */
+.transfusi-accordions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 48px; }
+.t-accord {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  transition: border-color 0.25s;
+}
+.t-accord.open { border-color: var(--border-hover); }
+.t-accord-head {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 22px; cursor: pointer;
+  transition: background 0.2s;
+}
+.t-accord-head:hover { background: rgba(255,255,255,0.02); }
+.t-accord-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.t-accord-icon.red { background: var(--red-dim); }
+.t-accord-icon.blue { background: var(--blue-dim); }
+.t-accord-icon.orange { background: rgba(251,146,60,0.12); }
+.t-accord-icon.purple { background: var(--purple-dim); }
+.t-accord-icon.teal { background: var(--teal-dim); }
+.t-accord-icon.pink { background: rgba(236,72,153,0.12); }
+.t-accord-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; flex: 1; }
+.t-accord-num { font-size: 11px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+.t-accord-arrow {
+  font-size: 12px; color: var(--text-dim);
+  transition: transform 0.3s ease;
+}
+.t-accord.open .t-accord-arrow { transform: rotate(180deg); }
+.t-accord-body {
+  display: none; padding: 0 22px 22px 74px;
+  font-size: 14px; color: var(--text-muted); line-height: 1.85;
+  animation: fadeIn 0.3s ease;
+}
+.t-accord.open .t-accord-body { display: block; }
+.t-accord-body strong { color: var(--text); font-weight: 500; }
+.t-accord-body .hl-red { color: var(--red); font-weight: 500; }
+.t-accord-body .hl-blue { color: var(--blue); font-weight: 500; }
+.t-accord-body .hl-teal { color: var(--teal); font-weight: 500; }
+.t-accord-body .hl-purple { color: var(--purple); font-weight: 500; }
+.t-accord-body .warn-box {
+  margin-top: 16px; padding: 14px 18px;
+  background: var(--red-dim); border: 1px solid rgba(232,69,60,0.25);
+  border-radius: var(--radius-sm); color: #e87a76; font-size: 13px; line-height: 1.7;
+}
+.t-accord-body .info-box {
+  margin-top: 16px; padding: 14px 18px;
+  background: rgba(45,212,191,0.07); border: 1px solid rgba(45,212,191,0.2);
+  border-radius: var(--radius-sm); color: var(--teal); font-size: 13px; line-height: 1.7;
+}
+
+/* ABO Golongan Darah Komponen tabel */
+.gol-darah-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 12px; margin-top: 20px; margin-bottom: 8px;
+}
+.gol-card {
+  border-radius: var(--radius-sm); padding: 16px;
+  text-align: center; border: 1px solid;
+  transition: var(--transition);
+}
+.gol-card:hover { transform: translateY(-3px); }
+.gol-card.A { background: rgba(232,69,60,0.08); border-color: rgba(232,69,60,0.3); }
+.gol-card.B { background: rgba(77,166,255,0.08); border-color: rgba(77,166,255,0.3); }
+.gol-card.AB { background: rgba(167,139,250,0.08); border-color: rgba(167,139,250,0.3); }
+.gol-card.O { background: rgba(45,212,191,0.08); border-color: rgba(45,212,191,0.3); }
+.gol-label { font-family: var(--font-display); font-size: 32px; font-weight: 900; line-height: 1; margin-bottom: 10px; }
+.gol-label.A { color: var(--red); }
+.gol-label.B { color: var(--blue); }
+.gol-label.AB { color: var(--purple); }
+.gol-label.O { color: var(--teal); }
+.gol-row { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; line-height: 1.4; }
+.gol-row span { color: var(--text); font-weight: 500; }
+
+/* Kompatibilitas tabel */
+.compat-table {
+  width: 100%; border-collapse: collapse;
+  margin-top: 20px; font-size: 13px;
+}
+.compat-table th {
+  padding: 10px 14px; text-align: left;
+  font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--text-dim); font-weight: 400;
+  border-bottom: 1px solid var(--border);
+}
+.compat-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-muted); vertical-align: top;
+}
+.compat-table tr:hover td { background: rgba(255,255,255,0.02); }
+.compat-table td:first-child {
+  font-family: var(--font-display); font-size: 16px;
+  font-weight: 700; color: var(--text); white-space: nowrap;
+}
+.compat-table .donor-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.compat-badge {
+  padding: 2px 10px; border-radius: 100px;
+  font-size: 11px; font-weight: 600; font-family: var(--font-body);
+  border: 1px solid;
+}
+.compat-badge.A { background: rgba(232,69,60,0.1); border-color: rgba(232,69,60,0.3); color: var(--red); }
+.compat-badge.B { background: rgba(77,166,255,0.1); border-color: rgba(77,166,255,0.3); color: var(--blue); }
+.compat-badge.AB { background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.3); color: var(--purple); }
+.compat-badge.O { background: rgba(45,212,191,0.1); border-color: rgba(45,212,191,0.3); color: var(--teal); }
+.compat-badge.rh-p { background: rgba(251,146,60,0.1); border-color: rgba(251,146,60,0.3); color: var(--orange); }
+.compat-badge.rh-n { background: rgba(255,255,255,0.05); border-color: var(--border); color: var(--text-muted); }
+
+/* Rhesus cards */
+.rhesus-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.rh-card {
+  padding: 20px; border-radius: var(--radius-sm); border: 1px solid;
+  transition: var(--transition);
+}
+.rh-card:hover { transform: translateY(-2px); }
+.rh-card.pos { background: rgba(251,146,60,0.08); border-color: rgba(251,146,60,0.3); }
+.rh-card.neg { background: rgba(255,255,255,0.03); border-color: var(--border); }
+.rh-card-label { font-family: var(--font-display); font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+.rh-card.pos .rh-card-label { color: var(--orange); }
+.rh-card.neg .rh-card-label { color: var(--text); }
+.rh-card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+
+/* Universal donor/resipien callout */
+.universal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.universal-card {
+  padding: 22px; border-radius: var(--radius-sm);
+  border: 1px solid; position: relative; overflow: hidden;
+}
+.universal-card.donor { background: rgba(45,212,191,0.07); border-color: rgba(45,212,191,0.3); }
+.universal-card.resipien { background: rgba(167,139,250,0.07); border-color: rgba(167,139,250,0.3); }
+.universal-card-badge {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  font-weight: 600; margin-bottom: 8px;
+}
+.universal-card.donor .universal-card-badge { color: var(--teal); }
+.universal-card.resipien .universal-card-badge { color: var(--purple); }
+.universal-card-gol { font-family: var(--font-display); font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+.universal-card.donor .universal-card-gol { color: var(--teal); }
+.universal-card.resipien .universal-card-gol { color: var(--purple); }
+.universal-card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+
+/* Crossmatch */
+.crossmatch-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.cm-card {
+  padding: 18px; border-radius: var(--radius-sm);
+  background: var(--surface2); border: 1px solid var(--border);
+  transition: var(--transition);
+}
+.cm-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.cm-type { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+.cm-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.cm-desc { font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+
+/* Eritroblastosis timeline */
+.erytro-timeline { display: flex; flex-direction: column; gap: 0; margin-top: 20px; }
+.erytro-step { display: flex; gap: 16px; }
+.erytro-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 40px; }
+.erytro-dot {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.erytro-dot.s1 { background: rgba(45,212,191,0.15); border: 1px solid rgba(45,212,191,0.3); }
+.erytro-dot.s2 { background: var(--red-dim); border: 1px solid rgba(232,69,60,0.3); }
+.erytro-dot.s3 { background: rgba(236,72,153,0.12); border: 1px solid rgba(236,72,153,0.3); }
+.erytro-vline { width: 1px; flex: 1; background: var(--border); min-height: 20px; }
+.erytro-body { padding-bottom: 28px; padding-top: 6px; flex: 1; }
+.erytro-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.erytro-desc { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+
+@media (max-width: 768px) {
+  .gol-darah-grid { grid-template-columns: 1fr 1fr; }
+  .rhesus-split { grid-template-columns: 1fr; }
+  .universal-grid { grid-template-columns: 1fr; }
+  .crossmatch-steps { grid-template-columns: 1fr; }
+  .compat-table { font-size: 12px; }
+  .compat-table th, .compat-table td { padding: 8px 10px; }
+  .t-accord-body { padding-left: 22px; }
+  .t-accord-title { font-size: 14px; }
+}
+
+/* Simulator Transfusi */
+.ts-simulator {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-top: 32px;
+}
+.ts-header { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.ts-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+.ts-controls { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; }
+.ts-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 120px; }
+.ts-group label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); }
+.ts-select { 
+  background: var(--surface3); border: 1px solid var(--border);
+  color: var(--text); padding: 10px 14px; border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 14px; outline: none; transition: var(--transition);
+}
+.ts-select:focus { border-color: var(--blue); }
+.ts-btn {
+  background: linear-gradient(135deg, var(--blue), #2980d4);
+  color: #fff; border: none; padding: 11px 24px; border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: var(--transition); box-shadow: 0 4px 16px rgba(77,166,255,0.25);
+  height: 41px; white-space: nowrap;
+}
+.ts-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(77,166,255,0.35); }
+.ts-canvas {
+  height: 180px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px solid var(--border);
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; transition: background 0.3s;
+}
+.ts-vein { position: absolute; left: 0; right: 0; top: 18px; bottom: 18px; border-top: 2px dashed rgba(232,69,60,0.08); border-bottom: 2px dashed rgba(232,69,60,0.08); pointer-events: none; }
+.ts-result-box {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(20px);
+  padding: 8px 20px; border-radius: 100px; font-size: 12px; font-weight: 600; font-family: var(--font-body);
+  opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 10; white-space: nowrap; text-align: center;
+}
+.ts-result-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.ts-result-box strong { font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+.ts-rb-success { background: rgba(45,212,191,0.15); border: 1px solid rgba(45,212,191,0.4); color: var(--teal); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+.ts-rb-fail { background: rgba(232,69,60,0.15); border: 1px solid rgba(232,69,60,0.4); color: #ff6b63; box-shadow: 0 0 24px rgba(232,69,60,0.4); }
+
+/* Animation Elements */
+.ts-cell {
+  position: absolute; width: 32px; height: 32px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ff6b63, #c43530);
+  box-shadow: inset -3px -3px 6px rgba(0,0,0,0.3), 0 4px 8px rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 11px; color: rgba(255,255,255,0.9); font-family: var(--font-display);
+}
+.ts-antibody {
+  position: absolute; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: bold; color: var(--blue);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.6); font-family: var(--font-body);
+}
+
+@keyframes flowRightCompat {
+  0% { left: -50px; opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: calc(100% + 50px); opacity: 0; }
+}
+@keyframes flowLeftCompat {
+  0% { right: -50px; opacity: 1; }
+  90% { opacity: 1; }
+  100% { right: calc(100% + 50px); opacity: 0; }
+}
+@keyframes flowRightIncompat {
+  0% { left: -50px; transform: translate(0, 0) scale(1); }
+  100% { left: calc(50% + var(--ox) - 16px); transform: translate(0, var(--oy)) scale(0.9); }
+}
+@keyframes flowLeftIncompat {
+  0% { right: -50px; transform: translate(0, 0) rotate(0); }
+  100% { right: calc(50% + var(--ox) - 16px); transform: translate(0, var(--oy)) rotate(var(--rot)); }
+}
+@keyframes vibrateClump {
+  0%, 100% { margin-left: 0; margin-top: 0; }
+  25% { margin-left: 2px; margin-top: -2px; }
+  50% { margin-left: -2px; margin-top: 1px; }
+  75% { margin-left: 1px; margin-top: 2px; }
+}
+
+/* === KUIS === */
+#kuis { background: var(--surface); }
+.quiz-layout { display: grid; grid-template-columns: 1fr 360px; gap: 48px; align-items: start; }
+.quiz-container { max-width: 100%; }
+.quiz-header { margin-bottom: 36px; }
+.quiz-progress { display: flex; gap: 5px; margin-bottom: 12px; }
+.quiz-dot { flex: 1; height: 4px; border-radius: 2px; background: var(--surface3); transition: background 0.4s; }
+.quiz-dot.done { background: var(--teal); }
+.quiz-dot.current { background: var(--red); }
+.quiz-meta { display: flex; justify-content: space-between; align-items: center; }
+.quiz-label { font-size: 12px; color: var(--text-muted); }
+.quiz-score-val { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--text); }
+.quiz-q {
+  font-family: var(--font-display); font-size: 22px;
+  font-weight: 700; line-height: 1.45;
+  margin-bottom: 28px; letter-spacing: -0.3px;
+}
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.quiz-opt {
+  padding: 15px 20px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  cursor: pointer; text-align: left;
+  font-family: var(--font-body); font-size: 14px;
+  color: var(--text); transition: var(--transition);
+  display: flex; align-items: center; gap: 16px;
+}
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  background: var(--surface3);
+  transform: translateX(4px);
+}
+.quiz-opt .opt-letter {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: var(--text-muted);
+  flex-shrink: 0; transition: var(--transition);
+}
+.quiz-opt.correct { border-color: var(--teal); background: rgba(45,212,191,0.07); }
+.quiz-opt.correct .opt-letter { background: var(--teal); border-color: var(--teal); color: var(--bg); font-weight: 700; }
+.quiz-opt.wrong { border-color: var(--red); background: var(--red-dim); }
+.quiz-opt.wrong .opt-letter { background: var(--red); border-color: var(--red); color: #fff; }
+.quiz-feedback {
+  font-size: 14px; padding: 16px 18px;
+  border-radius: var(--radius-sm); margin-bottom: 18px;
+  line-height: 1.7; display: none; animation: fadeIn 0.3s ease;
+}
+.quiz-feedback.correct { background: rgba(45,212,191,0.07); border: 1px solid rgba(45,212,191,0.25); color: var(--teal); }
+.quiz-feedback.wrong { background: var(--red-dim); border: 1px solid rgba(232,69,60,0.3); color: #e87a76; }
+.quiz-next {
+  padding: 13px 30px;
+  background: linear-gradient(135deg, var(--red), #c43530);
+  color: #fff; border: none; border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: var(--transition); display: none;
+  box-shadow: 0 6px 24px rgba(232,69,60,0.3);
+}
+.quiz-next:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(232,69,60,0.4); }
+.quiz-end { display: none; text-align: center; padding: 48px 0; animation: fadeIn 0.4s ease; }
+.quiz-end-ring {
+  width: 160px; height: 160px; border-radius: 50%;
+  border: 3px solid var(--border); display: flex;
+  align-items: center; justify-content: center;
+  flex-direction: column; margin: 0 auto 24px;
+  position: relative;
+}
+.quiz-end-ring::before {
+  content: ''; position: absolute; inset: -3px;
+  border-radius: 50%; padding: 3px;
+  background: conic-gradient(var(--red) var(--score-pct, 0%), var(--surface3) 0%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.quiz-end-num { font-family: var(--font-display); font-size: 56px; font-weight: 900; line-height: 1; color: var(--red); }
+.quiz-end-of { font-size: 13px; color: var(--text-muted); }
+.quiz-end-sub { font-size: 15px; color: var(--text-muted); margin: 16px 0 32px; line-height: 1.7; }
+.quiz-restart {
+  padding: 12px 30px; background: none;
+  color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-family: var(--font-body);
+  font-size: 14px; cursor: pointer; transition: var(--transition);
+}
+.quiz-restart:hover { border-color: var(--border-hover); background: var(--surface2); }
+
+/* Quiz sidebar tips */
+.quiz-tips {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px; position: sticky; top: 100px;
+}
+.quiz-tips-title {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  margin-bottom: 20px; color: var(--text);
+}
+.quiz-tip-item {
+  display: flex; gap: 12px; margin-bottom: 16px;
+  font-size: 13px; color: var(--text-muted); line-height: 1.65;
+}
+.quiz-tip-icon {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 14px;
+}
+.quiz-tip-icon.g { background: rgba(45,212,191,0.12); }
+.quiz-tip-icon.r { background: var(--red-dim); }
+.quiz-tip-icon.p { background: var(--purple-dim); }
+
+/* === FOOTER === */
+footer {
+  padding: 60px 48px 40px;
+  border-top: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.footer-bg {
+  position: absolute; bottom: -200px; right: -200px;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,69,60,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+.footer-top {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 48px; margin-bottom: 48px;
+}
+.footer-brand-section {}
+.footer-brand {
+  font-family: var(--font-display);
+  font-size: 26px; font-weight: 900;
+  background: linear-gradient(135deg, var(--red), var(--red-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 10px;
+}
+.footer-tagline { font-size: 13px; color: var(--text-muted); line-height: 1.7; max-width: 240px; }
+.footer-col-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 18px; }
+.footer-links { display: flex; flex-direction: column; gap: 10px; }
+.footer-links a {
+  font-size: 14px; color: var(--text-muted);
+  text-decoration: none; transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--text); }
+.footer-creator {
+  padding: 20px 24px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.footer-creator-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
+.footer-creator-name {
+  font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text);
+  margin-bottom: 4px;
+}
+.footer-creator-role { font-size: 12px; color: var(--text-muted); }
+.footer-creator-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 10px; padding: 4px 12px; border-radius: 100px;
+  background: var(--red-dim); border: 1px solid rgba(232,69,60,0.2);
+  font-size: 11px; color: var(--red); letter-spacing: 0.5px;
+}
+.footer-bottom {
+  padding-top: 24px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px;
+}
+.footer-copy { font-size: 12px; color: var(--text-dim); }
+.footer-copy span { color: var(--red); }
+
+/* === ANIMATIONS === */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+@keyframes glowFloat { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(30px, -20px) scale(1.05); } 66% { transform: translate(-20px, 15px) scale(0.95); } }
+@keyframes scrollLine { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+@keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.06); } 30% { transform: scale(0.97); } 45% { transform: scale(1.04); } }
+@keyframes floatUp { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+.fade-up { opacity: 0; }
+.fade-up.visible { animation: fadeUp 0.7s ease forwards; }
+.fade-up-1 { animation-delay: 0.05s; }
+.fade-up-2 { animation-delay: 0.15s; }
+.fade-up-3 { animation-delay: 0.25s; }
+.fade-up-4 { animation-delay: 0.35s; }
+.fade-up-5 { animation-delay: 0.45s; }
+
+/* === RESPONSIVE === */
+@media (max-width: 1024px) {
+  .hero-stats { display: none; }
+  .quiz-layout { grid-template-columns: 1fr; }
+  .quiz-tips { display: none; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .komponen-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  /* --- Nav --- */
+  nav { padding: 14px 20px; }
+  nav.scrolled { padding: 12px 20px; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .mobile-nav { display: flex; }
+
+  /* --- Hero --- */
+  .hero { padding: 100px 20px 64px; min-height: 100svh; }
+  .hero-title { font-size: clamp(44px, 12vw, 64px); letter-spacing: -2px; }
+  .hero-desc { font-size: 15px; }
+  .hero-actions { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .hero-cta { width: 100%; justify-content: center; }
+  .hero-secondary { align-self: center; }
+  .hero-scroll { display: none; }
+
+  /* --- Sections --- */
+  section { padding: 64px 20px; }
+  .section-title { font-size: clamp(30px, 8vw, 44px); letter-spacing: -1px; margin-bottom: 40px; }
+  .jantung-intro { font-size: 15px; margin-bottom: 36px; }
+
+  /* --- Jantung --- */
+  .heart-layout { grid-template-columns: 1fr; gap: 32px; }
+  .heart-diagram { position: static; }
+  .chambers-grid { gap: 8px; }
+  .chamber-card { padding: 14px; }
+  .chamber-name { font-size: 15px; }
+  .katup-loc { display: none; }
+
+  /* --- Komponen --- */
+  .komponen-grid { grid-template-columns: 1fr; gap: 14px; }
+  .komponen-card[style*="grid-column: span 2"] { grid-column: span 1 !important; }
+
+  /* --- Pembuluh --- */
+  .vessel-comparison { grid-template-columns: 1fr; gap: 14px; }
+  .vessel-tabs { flex-wrap: wrap; width: 100%; }
+  .vessel-tab { flex: 1 1 calc(50% - 4px); font-size: 12px; padding: 9px 10px; }
+  .vessel-note { font-size: 12px; padding: 16px; }
+
+  /* --- Alur --- */
+  .alur-toggle { flex-direction: column; gap: 8px; }
+  .alur-btn { width: 100%; text-align: center; font-size: 13px; }
+  .alur-desc { font-size: 14px; }
+  .flow-body { padding-bottom: 28px; }
+  .flow-title { font-size: 14px; }
+
+  /* --- Kuis --- */
+  .quiz-layout { grid-template-columns: 1fr; }
+  .quiz-tips { display: none; }
+  .quiz-q { font-size: 18px; }
+  .quiz-opt { font-size: 13px; padding: 13px 16px; }
+  .quiz-end-ring { width: 140px; height: 140px; }
+  .quiz-end-num { font-size: 48px; }
+
+  /* --- Footer --- */
+  footer { padding: 40px 20px 28px; }
+  .footer-top { grid-template-columns: 1fr; gap: 28px; }
+  .footer-bottom { flex-direction: column; text-align: center; gap: 8px; }
+  .footer-brand { font-size: 22px; }
+}
+
+@media (max-width: 400px) {
+  .hero-title { font-size: clamp(38px, 10vw, 52px); }
+  .hero-badge { font-size: 10px; }
+  .chamber-card { padding: 12px; }
+  .chamber-name { font-size: 13px; }
+  .chamber-tag { font-size: 9px; }
+  .vessel-tab { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    Kardia
+  </div>
+  <div class="nav-links">
+    <a href="#jantung">Jantung</a>
+    <a href="#komponen">Komponen Darah</a>
+    <a href="#pembuluh">Pembuluh</a>
+    <a href="#alur">Alur</a>
+    <a href="#transfusi">Transfusi</a>
+    <a href="#kuis">Kuis</a>
+  </div>
+  <!-- Hamburger -->
+  <button class="hamburger" id="hamburger" aria-label="Buka menu" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</nav>
+
+<!-- MOBILE NAV DRAWER -->
+<div class="mobile-nav" id="mobile-nav" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+  <div class="mobile-nav-logo">Kardia</div>
+  <nav class="mobile-nav-inner">
+    <a href="#jantung" class="mobile-nav-link">❤️&nbsp;&nbsp;Jantung</a>
+    <a href="#komponen" class="mobile-nav-link">🩸&nbsp;&nbsp;Komponen Darah</a>
+    <a href="#pembuluh" class="mobile-nav-link">🫀&nbsp;&nbsp;Pembuluh Darah</a>
+    <a href="#alur" class="mobile-nav-link">🔄&nbsp;&nbsp;Alur Peredaran</a>
+    <a href="#transfusi" class="mobile-nav-link">💉&nbsp;&nbsp;Transfusi Darah</a>
+    <a href="#kuis" class="mobile-nav-link">🧠&nbsp;&nbsp;Kuis Interaktif</a>
+  </nav>
+  <div class="mobile-nav-footer">Kardia · Biologi Kelas 8 SMP<br>Oleh Muh Syahrir Hamdani</div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
+    <div class="hero-glow-3"></div>
+    <div class="hero-grid"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge fade-up fade-up-1">
+      <div class="hero-badge-dot"></div>
+      Biologi · Kelas 8 SMP
+    </div>
+    <h1 class="hero-title fade-up fade-up-2">
+      Sistem<br><em>Peredaran</em><br>Darah
+    </h1>
+    <p class="hero-desc fade-up fade-up-3">
+      Jelajahi cara kerja jantung, pembuluh darah, dan alur peredaran darah manusia secara interaktif dan visual. Belajar materi lebih mudah dan menyenangkan!
+    </p>
+    <div class="hero-actions fade-up fade-up-4">
+      <a href="#jantung" class="hero-cta">
+        Mulai Belajar
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <a href="#kuis" class="hero-secondary">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Langsung ke Kuis
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-stats fade-up fade-up-3">
+    <div class="hero-stat-card">
+      <div class="hero-stat-num red">4</div>
+      <div class="hero-stat-lbl">Ruang Jantung</div>
+    </div>
+    <div class="hero-stat-card">
+      <div class="hero-stat-num blue">3</div>
+      <div class="hero-stat-lbl">Jenis Pembuluh</div>
+    </div>
+    <div class="hero-stat-card">
+      <div class="hero-stat-num purple">2</div>
+      <div class="hero-stat-lbl">Alur Peredaran</div>
+    </div>
+    <div class="hero-stat-card">
+      <div class="hero-stat-num" style="color:var(--teal)">100K</div>
+      <div class="hero-stat-lbl">km Pembuluh</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- JANTUNG -->
+<section id="jantung">
+  <div class="section-tag">Organ 01</div>
+  <h2 class="section-title">Jantung —<br>Si <em>Pompa</em> Tak Kenal Lelah</h2>
+  <p class="jantung-intro fade-up">
+    Jantung manusia adalah pompa muskular yang berdetak sekitar <strong>100.000 kali per hari</strong>, memompa lebih dari 7.000 liter darah. Organ seukuran kepalan tangan ini terbagi menjadi 4 ruangan yang bekerja bersama secara harmonis.
+  </p>
+
+  <div class="heart-layout">
+    <div>
+      <div class="chambers-grid" id="chambers">
+        <div class="chamber-card co2 active" onclick="selectChamber('sr')" id="card-sr">
+          <div class="chamber-tag co2">CO₂ — Darah Kotor</div>
+          <div class="chamber-name">Serambi Kanan</div>
+          <div class="chamber-latin">Atrium Dexter</div>
+        </div>
+        <div class="chamber-card o2" onclick="selectChamber('sl')" id="card-sl">
+          <div class="chamber-tag o2">O₂ — Darah Bersih</div>
+          <div class="chamber-name">Serambi Kiri</div>
+          <div class="chamber-latin">Atrium Sinister</div>
+        </div>
+        <div class="chamber-card co2" onclick="selectChamber('br')" id="card-br">
+          <div class="chamber-tag co2">CO₂ — Darah Kotor</div>
+          <div class="chamber-name">Bilik Kanan</div>
+          <div class="chamber-latin">Ventrikel Dexter</div>
+        </div>
+        <div class="chamber-card o2" onclick="selectChamber('bl')" id="card-bl">
+          <div class="chamber-tag o2">O₂ ★ Terkuat</div>
+          <div class="chamber-name">Bilik Kiri</div>
+          <div class="chamber-latin">Ventrikel Sinister</div>
+        </div>
+      </div>
+
+      <div class="chamber-detail" id="chamber-detail">
+        <h3 id="cd-title">Serambi Kanan</h3>
+        <p id="cd-text">Menerima darah kaya <span class="hl">CO₂ dari seluruh tubuh</span> melalui <span class="hl">Vena Cava Superior</span> (dari bagian atas tubuh) dan <span class="hl">Vena Cava Inferior</span> (dari bagian bawah tubuh). Kemudian meneruskan darah ke Bilik Kanan melalui Katup Trikuspidalis.</p>
+      </div>
+
+      <div class="katup-section">
+        <div class="katup-section-title">Katup Jantung</div>
+        <div class="katup-list">
+          <div class="katup-item" onclick="showKatupInfo(0)">
+            <div class="katup-dot"></div>
+            <div class="katup-name">Katup Trikuspidalis</div>
+            <div class="katup-loc">Serambi ↔ Bilik Kanan</div>
+          </div>
+          <div class="katup-item" onclick="showKatupInfo(1)">
+            <div class="katup-dot"></div>
+            <div class="katup-name">Katup Mitral (Bikuspidalis)</div>
+            <div class="katup-loc">Serambi ↔ Bilik Kiri</div>
+          </div>
+          <div class="katup-item" onclick="showKatupInfo(2)">
+            <div class="katup-dot"></div>
+            <div class="katup-name">Katup Semilunaris</div>
+            <div class="katup-loc">Pangkal Aorta & Art. Pulm.</div>
+          </div>
+        </div>
+        <div id="katup-info" class="katup-info-box"></div>
+      </div>
+    </div>
+
+    <div class="heart-diagram">
+      <div class="heart-diagram-title">Diagram Anatomi Jantung</div>
+      <svg viewBox="0 0 380 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="red-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:rgba(232,69,60,0.35)"/>
+            <stop offset="100%" style="stop-color:rgba(232,69,60,0.12)"/>
+          </linearGradient>
+          <linearGradient id="blue-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:rgba(77,166,255,0.3)"/>
+            <stop offset="100%" style="stop-color:rgba(77,166,255,0.1)"/>
+          </linearGradient>
+          <filter id="glow-red"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="glow-blue"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <!-- Background -->
+        <rect width="380" height="420" fill="transparent"/>
+        <!-- Vena Cava Superior -->
+        <line x1="130" y1="0" x2="130" y2="75" stroke="rgba(77,166,255,0.55)" stroke-width="15" stroke-linecap="round" filter="url(#glow-blue)"/>
+        <text x="18" y="28" fill="rgba(77,166,255,0.7)" font-size="9" font-family="DM Sans">Vena Cava</text>
+        <text x="18" y="40" fill="rgba(77,166,255,0.7)" font-size="9" font-family="DM Sans">Superior</text>
+        <!-- Arteri Pulmonalis -->
+        <path d="M125 72 Q100 40 82 10" stroke="rgba(77,166,255,0.5)" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <text x="38" y="56" fill="rgba(77,166,255,0.5)" font-size="8" font-family="DM Sans">Art. Pulm.</text>
+        <!-- Vena Pulmonalis -->
+        <line x1="255" y1="0" x2="255" y2="75" stroke="rgba(232,69,60,0.55)" stroke-width="13" stroke-linecap="round" filter="url(#glow-red)"/>
+        <text x="268" y="28" fill="rgba(232,69,60,0.7)" font-size="9" font-family="DM Sans">Vena</text>
+        <text x="268" y="40" fill="rgba(232,69,60,0.7)" font-size="9" font-family="DM Sans">Pulmonalis</text>
+        <!-- Aorta -->
+        <path d="M262 74 Q284 32 318 22 Q350 12 360 44" stroke="rgba(232,69,60,0.65)" stroke-width="14" fill="none" stroke-linecap="round" filter="url(#glow-red)"/>
+        <text x="322" y="68" fill="rgba(232,69,60,0.7)" font-size="9" font-family="DM Sans">Aorta</text>
+        <!-- Heart body left (serambi kanan+bilik kanan) -->
+        <path class="heart-anim-slow" d="M55 88 Q55 65 78 65 Q112 65 130 88 Q148 65 182 65 Q193 65 193 88 Q193 88 130 170 Q55 252 55 88Z" fill="url(#blue-grad)" stroke="rgba(77,166,255,0.45)" stroke-width="1.5"/>
+        <!-- Heart body right (serambi kiri+bilik kiri) -->
+        <path class="heart-anim-slow" d="M193 88 Q193 65 214 65 Q248 65 268 88 Q286 65 316 65 Q337 65 337 88 Q337 88 268 170 Q193 252 193 88Z" fill="url(#red-grad)" stroke="rgba(232,69,60,0.45)" stroke-width="1.5"/>
+        <!-- Lower chambers -->
+        <path class="heart-anim" d="M55 168 Q55 148 130 168 Q193 252 193 315 Q193 378 130 398 Q55 375 55 292 Q55 208 55 168Z" fill="rgba(77,166,255,0.14)" stroke="rgba(77,166,255,0.4)" stroke-width="1.5"/>
+        <path class="heart-anim" d="M337 168 Q337 148 262 168 Q200 252 200 315 Q200 398 262 398 Q337 375 337 292 Q337 208 337 168Z" fill="rgba(232,69,60,0.18)" stroke="rgba(232,69,60,0.55)" stroke-width="2.5"/>
+        <!-- Septum -->
+        <line x1="193" y1="88" x2="193" y2="375" stroke="rgba(255,255,255,0.08)" stroke-width="2" stroke-dasharray="5 4"/>
+        <!-- Labels -->
+        <text x="105" y="125" text-anchor="middle" fill="rgba(77,166,255,0.85)" font-size="10" font-family="DM Sans" font-weight="500">Serambi</text>
+        <text x="105" y="138" text-anchor="middle" fill="rgba(77,166,255,0.85)" font-size="10" font-family="DM Sans" font-weight="500">Kanan</text>
+        <text x="278" y="125" text-anchor="middle" fill="rgba(232,69,60,0.85)" font-size="10" font-family="DM Sans" font-weight="500">Serambi</text>
+        <text x="278" y="138" text-anchor="middle" fill="rgba(232,69,60,0.85)" font-size="10" font-family="DM Sans" font-weight="500">Kiri</text>
+        <text x="105" y="278" text-anchor="middle" fill="rgba(77,166,255,0.7)" font-size="10" font-family="DM Sans">Bilik Kanan</text>
+        <text x="278" y="278" text-anchor="middle" fill="rgba(232,69,60,0.8)" font-size="10" font-family="DM Sans" font-weight="600">Bilik Kiri ★</text>
+        <!-- Katup indicators -->
+        <line x1="105" y1="178" x2="105" y2="188" stroke="rgba(167,139,250,0.8)" stroke-width="2"/>
+        <circle cx="105" cy="176" r="4.5" fill="rgba(167,139,250,0.75)"/>
+        <text x="28" y="186" fill="rgba(167,139,250,0.65)" font-size="8" font-family="DM Sans">Trikuspidalis</text>
+        <line x1="278" y1="178" x2="278" y2="188" stroke="rgba(167,139,250,0.8)" stroke-width="2"/>
+        <circle cx="278" cy="176" r="4.5" fill="rgba(167,139,250,0.75)"/>
+        <text x="286" y="186" fill="rgba(167,139,250,0.65)" font-size="8" font-family="DM Sans">Mitral</text>
+        <!-- Vena Cava Inferior -->
+        <line x1="105" y1="398" x2="105" y2="420" stroke="rgba(77,166,255,0.4)" stroke-width="11" stroke-linecap="round"/>
+        <text x="5" y="418" fill="rgba(77,166,255,0.45)" font-size="8" font-family="DM Sans">V. Cava Inf.</text>
+        <!-- Heartbeat indicator -->
+        <circle cx="193" cy="235" r="3" fill="rgba(232,69,60,0.6)" opacity="0.8">
+          <animate attributeName="r" values="3;8;3" dur="1.8s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.8;0;0.8" dur="1.8s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+      <div style="margin-top:16px;padding:12px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:6px;">
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Detak Jantung</div>
+        <div style="font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--red);">60–100 <span style="font-size:14px;color:var(--text-muted);font-family:var(--font-body)">bpm</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KOMPONEN DARAH -->
+<section id="komponen">
+  <div class="section-tag">Materi 02</div>
+  <h2 class="section-title">Komponen <em>Darah</em></h2>
+
+  <div class="komponen-grid">
+    <div class="komponen-card red-card fade-up fade-up-1">
+      <div class="komponen-icon red">🔴</div>
+      <div class="komponen-title">Eritrosit</div>
+      <div class="komponen-latin">Sel Darah Merah (SDM)</div>
+      <div class="komponen-desc">Sel terbanyak dalam darah, berbentuk cakram bikonkaf tanpa inti. Mengandung hemoglobin yang mengikat O₂ dan CO₂. Diproduksi di sumsum merah tulang, bertahan 120 hari.</div>
+      <div class="komponen-stat">
+        <div class="komponen-stat-num red">5 juta</div>
+        <div class="komponen-stat-label">sel per mm³ darah</div>
+      </div>
+    </div>
+    <div class="komponen-card white-card fade-up fade-up-2">
+      <div class="komponen-icon white">⚪</div>
+      <div class="komponen-title">Leukosit</div>
+      <div class="komponen-latin">Sel Darah Putih (SDP)</div>
+      <div class="komponen-desc">Pasukan pertahanan tubuh yang melawan infeksi dan penyakit. Ada 5 jenis: neutrofil, eosinofil, basofil, limfosit, dan monosit. Memiliki inti sel dan dapat bergerak amuboid.</div>
+      <div class="komponen-stat">
+        <div class="komponen-stat-num white">8.000</div>
+        <div class="komponen-stat-label">sel per mm³ darah</div>
+      </div>
+    </div>
+    <div class="komponen-card plasma-card fade-up fade-up-3">
+      <div class="komponen-icon orange">💧</div>
+      <div class="komponen-title">Plasma Darah</div>
+      <div class="komponen-latin">Cairan Darah</div>
+      <div class="komponen-desc">Bagian cair darah yang berwarna kekuningan, terdiri dari 90% air. Mengandung protein darah (albumin, fibrinogen, globulin), hormon, enzim, nutrisi, dan zat sisa metabolisme.</div>
+      <div class="komponen-stat">
+        <div class="komponen-stat-num orange">55%</div>
+        <div class="komponen-stat-label">volume total darah</div>
+      </div>
+    </div>
+    <div class="komponen-card trombosit-card fade-up fade-up-1" style="grid-column: span 1;">
+      <div class="komponen-icon purple">🟣</div>
+      <div class="komponen-title">Trombosit</div>
+      <div class="komponen-latin">Keeping Darah / Platelet</div>
+      <div class="komponen-desc">Berperan dalam pembekuan darah (hemostasis) untuk menutup luka. Bukan sel sejati, merupakan fragmen sel (megakariosit). Tanpa inti, berukuran sangat kecil, hidup 5–9 hari.</div>
+      <div class="komponen-stat">
+        <div class="komponen-stat-num purple">250ribu</div>
+        <div class="komponen-stat-label">sel per mm³ darah</div>
+      </div>
+    </div>
+    <div class="komponen-card fade-up fade-up-2" style="grid-column: span 2; background: linear-gradient(135deg, rgba(232,69,60,0.06), rgba(77,166,255,0.06)); border-color: rgba(255,255,255,0.08);">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;">
+        <div>
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px;">Fakta Menarik</div>
+          <div style="font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:12px;line-height:1.3;">Darah: Transportasi<br>Kehidupan</div>
+          <p style="font-size:13px;color:var(--text-muted);line-height:1.8;">Tubuh manusia dewasa mengandung sekitar <strong style="color:var(--text)">5 liter darah</strong>. Dalam setiap menit, darah beredar mengelilingi seluruh tubuh, mengantarkan oksigen, nutrisi, hormon, dan mengangkut sisa metabolisme.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="text-align:center;padding:16px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid var(--border);">
+            <div style="font-family:var(--font-display);font-size:26px;font-weight:900;color:var(--red);">5L</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Total Darah</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid var(--border);">
+            <div style="font-family:var(--font-display);font-size:26px;font-weight:900;color:var(--blue);">7.2</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">pH Normal</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid var(--border);">
+            <div style="font-family:var(--font-display);font-size:26px;font-weight:900;color:var(--teal);">38°C</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Suhu Darah</div>
+          </div>
+          <div style="text-align:center;padding:16px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid var(--border);">
+            <div style="font-family:var(--font-display);font-size:26px;font-weight:900;color:var(--orange);">4</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Golongan Darah</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PEMBULUH DARAH -->
+<section id="pembuluh">
+  <div class="section-tag">Organ 03</div>
+  <h2 class="section-title">Pembuluh Darah —<br>Jaringan <em style="color:var(--blue)">100.000 km</em></h2>
+
+  <div class="vessel-tabs">
+    <button class="vessel-tab active" onclick="vesselTab(this,'all')">Semua</button>
+    <button class="vessel-tab" onclick="vesselTab(this,'arteri')">Arteri saja</button>
+    <button class="vessel-tab" onclick="vesselTab(this,'vena')">Vena saja</button>
+    <button class="vessel-tab" onclick="vesselTab(this,'kapiler')">Kapiler saja</button>
+  </div>
+
+  <div class="vessel-comparison" id="vessel-cards">
+    <div class="vessel-card v-red" id="vc-arteri">
+      <div class="vessel-card-header">
+        <div class="vessel-icon red">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3v16M5 7l6-4 6 4" stroke="#e8453c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="vessel-card-name">Arteri</div>
+          <div class="vessel-card-sub">Nadi / Pembuluh Nadi</div>
+        </div>
+      </div>
+      <div class="vessel-props">
+        <div class="vessel-prop"><span class="prop-label">Arah</span><span class="prop-value">Keluar dari jantung</span></div>
+        <div class="vessel-prop"><span class="prop-label">Dinding</span><span class="prop-value">Tebal, kuat, sangat elastis</span></div>
+        <div class="vessel-prop"><span class="prop-label">Tekanan</span><span class="prop-value">Kuat — denyutan terasa</span></div>
+        <div class="vessel-prop"><span class="prop-label">Kandungan</span><span class="prop-value">Kaya O₂ *</span></div>
+        <div class="vessel-prop"><span class="prop-label">Katup</span><span class="prop-value">1 buah di pangkal jantung</span></div>
+        <div class="vessel-prop"><span class="prop-label">Posisi</span><span class="prop-value">Lebih dalam dari kulit</span></div>
+        <div class="vessel-prop"><span class="prop-label">Contoh</span><span class="prop-value">Aorta, arteri koroner, arteri brachial</span></div>
+      </div>
+    </div>
+
+    <div class="vessel-card v-blue" id="vc-vena">
+      <div class="vessel-card-header">
+        <div class="vessel-icon blue">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 19V3M5 15l6 4 6-4" stroke="#4da6ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="vessel-card-name">Vena</div>
+          <div class="vessel-card-sub">Balik / Pembuluh Balik</div>
+        </div>
+      </div>
+      <div class="vessel-props">
+        <div class="vessel-prop"><span class="prop-label">Arah</span><span class="prop-value">Menuju ke jantung</span></div>
+        <div class="vessel-prop"><span class="prop-label">Dinding</span><span class="prop-value">Tipis, kurang elastis</span></div>
+        <div class="vessel-prop"><span class="prop-label">Tekanan</span><span class="prop-value">Lemah — tidak berdenyut</span></div>
+        <div class="vessel-prop"><span class="prop-label">Kandungan</span><span class="prop-value">Kaya CO₂ *</span></div>
+        <div class="vessel-prop"><span class="prop-label">Katup</span><span class="prop-value">Banyak, sepanjang pembuluh</span></div>
+        <div class="vessel-prop"><span class="prop-label">Posisi</span><span class="prop-value">Dekat permukaan kulit</span></div>
+        <div class="vessel-prop"><span class="prop-label">Contoh</span><span class="prop-value">Vena cava, vena jugular, vena basilica</span></div>
+      </div>
+    </div>
+
+    <div class="vessel-card v-teal" id="vc-kapiler">
+      <div class="vessel-card-header">
+        <div class="vessel-icon teal">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="7" stroke="#2dd4bf" stroke-width="1.5"/><path d="M8 11h6M11 8v6" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="vessel-card-name">Kapiler</div>
+          <div class="vessel-card-sub">Pembuluh Rambut</div>
+        </div>
+      </div>
+      <div class="vessel-props">
+        <div class="vessel-prop"><span class="prop-label">Arah</span><span class="prop-value">Antara arteri dan vena</span></div>
+        <div class="vessel-prop"><span class="prop-label">Dinding</span><span class="prop-value">1 lapis sel (sangat tipis)</span></div>
+        <div class="vessel-prop"><span class="prop-label">Tekanan</span><span class="prop-value">Sangat lemah</span></div>
+        <div class="vessel-prop"><span class="prop-label">Kandungan</span><span class="prop-value">Pertukaran O₂ & CO₂</span></div>
+        <div class="vessel-prop"><span class="prop-label">Katup</span><span class="prop-value">Tidak ada</span></div>
+        <div class="vessel-prop"><span class="prop-label">Posisi</span><span class="prop-value">Di dalam jaringan tubuh</span></div>
+        <div class="vessel-prop"><span class="prop-label">Fungsi</span><span class="prop-value">Pertukaran zat langsung ke sel</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vessel-note">
+    <strong>⚠️ Catatan Penting (Pengecualian):</strong>&nbsp;
+    * Arteri <em>pulmonalis</em> adalah satu-satunya arteri yang membawa darah kaya CO₂ (dari bilik kanan ke paru-paru). &nbsp;
+    * Vena <em>pulmonalis</em> adalah satu-satunya vena yang membawa darah kaya O₂ (dari paru-paru ke serambi kiri). Ini adalah kunci yang sering keluar di ujian!
+  </div>
+</section>
+
+<!-- ALUR PEREDARAN -->
+<section id="alur">
+  <div class="section-tag">Mekanisme</div>
+  <h2 class="section-title">Dua Alur<br><em>Peredaran</em> Darah</h2>
+
+  <div class="alur-toggle">
+    <button class="alur-btn active" id="btn-kecil" onclick="switchAlur(this,'kecil')">🫁 Peredaran Kecil (Pulmonal)</button>
+    <button class="alur-btn" id="btn-besar" onclick="switchAlur(this,'besar')">🌍 Peredaran Besar (Sistemik)</button>
+  </div>
+
+  <div class="alur-content active" id="alur-kecil">
+    <div class="alur-desc">
+      <strong>Peredaran Darah Kecil (Pulmonal)</strong> — Rute pendek yang menghubungkan jantung dengan paru-paru. Tujuan utamanya: membuang CO₂ dari darah dan mengambil O₂ segar dari udara pernapasan.
+    </div>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num blue">1</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Bilik Kanan (Ventrikel Dexter)</div><div class="flow-desc">Darah penuh CO₂ dari serambi kanan masuk ke bilik kanan melalui katup trikuspidalis. Bilik berkontraksi dengan kuat memompa darah keluar.</div><div class="flow-badge blue">Darah kaya CO₂</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num blue">2</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Katup Semilunaris Pulmonal</div><div class="flow-desc">Terbuka saat bilik kanan berkontraksi dan tertutup setelah darah terpompa keluar untuk mencegah aliran balik.</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num blue">3</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Arteri Pulmonalis</div><div class="flow-desc">Satu-satunya arteri yang membawa darah kaya CO₂. Terbagi menjadi dua cabang menuju paru-paru kanan dan paru-paru kiri.</div><div class="flow-badge blue">Pengecualian: arteri → CO₂</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num blue">4</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Paru-paru (Alveolus)</div><div class="flow-desc">Di dalam alveolus terjadi pertukaran gas melalui difusi: CO₂ dilepas ke udara (dihembuskan), O₂ dari udara diserap masuk ke darah.</div><div class="flow-badge red">CO₂ keluar → O₂ masuk</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num blue">5</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Vena Pulmonalis (4 buah)</div><div class="flow-desc">Satu-satunya vena yang membawa darah kaya O₂. Ada 4 vena pulmonalis — 2 dari paru-paru kanan dan 2 dari paru-paru kiri.</div><div class="flow-badge red">Pengecualian: vena → O₂</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num blue">6</div></div>
+        <div class="flow-body"><div class="flow-title">Serambi Kiri (Atrium Sinister)</div><div class="flow-desc">Darah kaya O₂ tiba di serambi kiri, menandai akhir peredaran kecil. Selanjutnya mengalir ke bilik kiri untuk memulai peredaran besar.</div><div class="flow-badge red">Darah kaya O₂ 🎯</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alur-content" id="alur-besar">
+    <div class="alur-desc blue">
+      <strong>Peredaran Darah Besar (Sistemik)</strong> — Rute panjang yang menghubungkan jantung dengan seluruh jaringan tubuh. Tujuan: mengantarkan O₂ dan nutrisi ke semua sel, serta mengangkut CO₂ dan sisa metabolisme kembali ke jantung.
+    </div>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Bilik Kiri (Ventrikel Sinister)</div><div class="flow-desc">Ruang dengan dinding paling tebal karena harus memompa darah ke seluruh tubuh. Menghasilkan tekanan darah sistolik yang kita ukur saat cek kesehatan.</div><div class="flow-badge red">Darah kaya O₂</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Katup Semilunaris Aorta</div><div class="flow-desc">Terbuka saat bilik kiri berkontraksi. Menutup rapat setelah pemompaan untuk mencegah darah kembali ke bilik kiri.</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Aorta</div><div class="flow-desc">Pembuluh darah terbesar di tubuh manusia (diameter ~2.5 cm). Aorta mendistribusikan darah ke seluruh bagian tubuh melalui cabang-cabang arteri besar.</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Arteri → Arteriol → Kapiler</div><div class="flow-desc">Pembuluh semakin mengecil dari arteri besar menjadi arteriol (arteri kecil) hingga kapiler yang berdiameter hanya 5–10 mikrometer — lebih kecil dari rambut manusia!</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Pertukaran Zat di Kapiler</div><div class="flow-desc">O₂ dan nutrisi berdifusi dari darah ke sel-sel tubuh. CO₂ dan limbah metabolisme (asam laktat, urea) berdifusi dari sel ke darah.</div><div class="flow-badge blue">O₂ → sel | CO₂ → darah</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num">6</div><div class="flow-line"></div></div>
+        <div class="flow-body"><div class="flow-title">Venul → Vena → Vena Cava</div><div class="flow-desc">Darah kaya CO₂ terkumpul dari kapiler ke venul, lalu ke vena, kemudian ke Vena Cava Superior (dari kepala dan lengan) dan Vena Cava Inferior (dari badan dan kaki).</div><div class="flow-badge blue">Darah kaya CO₂</div></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num">7</div></div>
+        <div class="flow-body"><div class="flow-title">Serambi Kanan (Atrium Dexter)</div><div class="flow-desc">Semua darah kaya CO₂ dari tubuh kembali ke serambi kanan, menandai selesainya satu siklus peredaran besar. Siklus ini terus berulang selama kita hidup.</div><div class="flow-badge blue">Siklus lengkap 🔄</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSFUSI DARAH -->
+<section id="transfusi">
+  <div class="section-tag">Materi 04</div>
+  <h2 class="section-title">Transfusi Darah —<br><em>Sistem</em> ABO &amp; Rhesus</h2>
+
+  <p class="transfusi-intro fade-up">
+    Transfusi darah adalah proses menyalurkan darah dari <strong>donor</strong> ke sistem peredaran darah <strong>resipien</strong>.
+    Kunci utamanya bukan sekadar memasukkan darah, melainkan memastikan tidak terjadinya <strong>aglutinasi</strong> (penggumpalan darah)
+    yang bisa berakibat fatal. Dua komponen kunci: <strong>Aglutinogen</strong> (antigen pada eritrosit) dan <strong>Aglutinin</strong> (antibodi dalam plasma).
+    Aturan emas: <em>antigen donor <span class="hl-red">tidak boleh</span> bertemu antibodi resipien yang sejenis.</em>
+  </p>
+
+  <div class="transfusi-accordions">
+
+    <!-- 1. Sistem ABO -->
+    <div class="t-accord open" id="accord-abo">
+      <div class="t-accord-head" onclick="toggleAccord('accord-abo')">
+        <div class="t-accord-icon red">🩸</div>
+        <div>
+          <div class="t-accord-num">Bagian 01</div>
+          <div class="t-accord-title">Sistem Golongan Darah ABO</div>
+        </div>
+        <div class="t-accord-arrow">▼</div>
+      </div>
+      <div class="t-accord-body">
+        <p>Sistem ABO membagi darah berdasarkan keberadaan <strong>antigen A dan antigen B</strong> pada permukaan eritrosit.</p>
+        <div class="gol-darah-grid">
+          <div class="gol-card A">
+            <div class="gol-label A">A</div>
+            <div class="gol-row">Antigen: <span>A</span></div>
+            <div class="gol-row">Antibodi: <span>Anti-B</span></div>
+            <div class="gol-row">Donor ke: <span>A, AB</span></div>
+          </div>
+          <div class="gol-card B">
+            <div class="gol-label B">B</div>
+            <div class="gol-row">Antigen: <span>B</span></div>
+            <div class="gol-row">Antibodi: <span>Anti-A</span></div>
+            <div class="gol-row">Donor ke: <span>B, AB</span></div>
+          </div>
+          <div class="gol-card AB">
+            <div class="gol-label AB">AB</div>
+            <div class="gol-row">Antigen: <span>A dan B</span></div>
+            <div class="gol-row">Antibodi: <span>Tidak ada</span></div>
+            <div class="gol-row">Donor ke: <span>AB saja</span></div>
+          </div>
+          <div class="gol-card O">
+            <div class="gol-label O">O</div>
+            <div class="gol-row">Antigen: <span>Tidak ada</span></div>
+            <div class="gol-row">Antibodi: <span>Anti-A &amp; Anti-B</span></div>
+            <div class="gol-row">Donor ke: <span>Semua ✓</span></div>
+          </div>
+        </div>
+        <div class="warn-box">⚠️ Aturan emas: Antigen A TIDAK BOLEH bertemu Anti-A, dan Antigen B TIDAK BOLEH bertemu Anti-B — hasilnya penggumpalan darah yang bisa fatal.</div>
+      </div>
+    </div>
+
+    <!-- 2. Sistem Rhesus -->
+    <div class="t-accord" id="accord-rh">
+      <div class="t-accord-head" onclick="toggleAccord('accord-rh')">
+        <div class="t-accord-icon orange">🔬</div>
+        <div>
+          <div class="t-accord-num">Bagian 02</div>
+          <div class="t-accord-title">Sistem Rhesus (Faktor Rh)</div>
+        </div>
+        <div class="t-accord-arrow">▼</div>
+      </div>
+      <div class="t-accord-body">
+        <p>Selain ABO, permukaan eritrosit juga memiliki <strong>Antigen D (Faktor Rhesus)</strong> yang menentukan tanda <span class="hl-red">positif (+)</span> atau <span class="hl-blue">negatif (−)</span>.</p>
+        <div class="rhesus-split">
+          <div class="rh-card pos">
+            <div class="rh-card-label">Rh Positif (+)</div>
+            <div class="rh-card-desc">Memiliki antigen D pada eritrosit. Tidak memiliki antibodi anti-D secara alami. Dapat menerima darah dari Rh+ <em>dan</em> Rh−.</div>
+          </div>
+          <div class="rh-card neg">
+            <div class="rh-card-label">Rh Negatif (−)</div>
+            <div class="rh-card-desc">Tidak memiliki antigen D. Jika terpapar darah Rh+, tubuh akan memproduksi antibodi anti-D. <span class="hl-red">Hanya boleh menerima darah Rh−.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Kompatibilitas -->
+    <div class="t-accord" id="accord-compat">
+      <div class="t-accord-head" onclick="toggleAccord('accord-compat')">
+        <div class="t-accord-icon purple">📊</div>
+        <div>
+          <div class="t-accord-num">Bagian 03</div>
+          <div class="t-accord-title">Tabel Kompatibilitas Transfusi</div>
+        </div>
+        <div class="t-accord-arrow">▼</div>
+      </div>
+      <div class="t-accord-body">
+        <p>Menggabungkan sistem ABO dan Rhesus menghasilkan <strong>8 tipe golongan darah</strong>. Tabel berikut menunjukkan siapa yang bisa mendonorkan ke siapa:</p>
+        <table class="compat-table">
+          <thead>
+            <tr>
+              <th>Resipien</th>
+              <th>Dapat Menerima Dari</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>AB Rh+</td><td><div class="donor-list"><span class="compat-badge A">A+</span><span class="compat-badge A">A−</span><span class="compat-badge B">B+</span><span class="compat-badge B">B−</span><span class="compat-badge AB">AB+</span><span class="compat-badge AB">AB−</span><span class="compat-badge O">O+</span><span class="compat-badge O">O−</span></div></td><td style="color:var(--purple)">🌟 Resipien Universal</td></tr>
+            <tr><td>AB Rh−</td><td><div class="donor-list"><span class="compat-badge A">A−</span><span class="compat-badge B">B−</span><span class="compat-badge AB">AB−</span><span class="compat-badge O">O−</span></div></td><td>Hanya golongan Rh−</td></tr>
+            <tr><td>A Rh+</td><td><div class="donor-list"><span class="compat-badge A">A+</span><span class="compat-badge A">A−</span><span class="compat-badge O">O+</span><span class="compat-badge O">O−</span></div></td><td></td></tr>
+            <tr><td>A Rh−</td><td><div class="donor-list"><span class="compat-badge A">A−</span><span class="compat-badge O">O−</span></div></td><td>Hanya golongan Rh−</td></tr>
+            <tr><td>B Rh+</td><td><div class="donor-list"><span class="compat-badge B">B+</span><span class="compat-badge B">B−</span><span class="compat-badge O">O+</span><span class="compat-badge O">O−</span></div></td><td></td></tr>
+            <tr><td>B Rh−</td><td><div class="donor-list"><span class="compat-badge B">B−</span><span class="compat-badge O">O−</span></div></td><td>Hanya golongan Rh−</td></tr>
+            <tr><td>O Rh+</td><td><div class="donor-list"><span class="compat-badge O">O+</span><span class="compat-badge O">O−</span></div></td><td></td></tr>
+            <tr><td>O Rh−</td><td><div class="donor-list"><span class="compat-badge O">O−</span></div></td><td style="color:var(--teal)">💉 Donor Universal</td></tr>
+          </tbody>
+        </table>
+        <div class="universal-grid" style="margin-top:20px">
+          <div class="universal-card donor">
+            <div class="universal-card-badge">💉 Donor Universal</div>
+            <div class="universal-card-gol">O Rh−</div>
+            <div class="universal-card-desc">Tidak memiliki antigen A, B, maupun D. Sel darahnya "polos" — tidak diserang antibodi siapapun. Bisa didonorkan ke semua golongan dalam kondisi darurat.</div>
+          </div>
+          <div class="universal-card resipien">
+            <div class="universal-card-badge">🫀 Resipien Universal</div>
+            <div class="universal-card-gol">AB Rh+</div>
+            <div class="universal-card-desc">Tidak memiliki antibodi anti-A, anti-B, maupun anti-D. Tidak punya "pasukan penyerang" — dapat menerima sel darah merah dari golongan darah apapun.</div>
+          </div>
+        </div>
+
+        <!-- Simulator Transfusi Interaktif -->
+        <div class="ts-simulator">
+          <div class="ts-header">🧪 Simulator Transfusi Interaktif</div>
+          <div class="ts-desc">Pilih golongan darah pendonor dan resipien (penerima) untuk melihat reaksi aglutinasi (penggumpalan).</div>
+          <div class="ts-controls">
+            <div class="ts-group">
+              <label>Darah Donor (Pemberi)</label>
+              <select id="ts-donor" class="ts-select">
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+            <div class="ts-group">
+              <label>Darah Resipien (Penerima)</label>
+              <select id="ts-resipien" class="ts-select">
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+            <button class="ts-btn" onclick="runTransfusionSimulation()">Uji Transfusi</button>
+          </div>
+          <div class="ts-canvas" id="ts-canvas">
+            <div class="ts-vein"></div>
+            <div id="ts-result" class="ts-result-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Crossmatching -->
+    <div class="t-accord" id="accord-cross">
+      <div class="t-accord-head" onclick="toggleAccord('accord-cross')">
+        <div class="t-accord-icon teal">🧪</div>
+        <div>
+          <div class="t-accord-num">Bagian 04</div>
+          <div class="t-accord-title">Crossmatching (Uji Silang Serasi)</div>
+        </div>
+        <div class="t-accord-arrow">▼</div>
+      </div>
+      <div class="t-accord-body">
+        <p>Di dunia medis nyata, mencocokkan ABO dan Rhesus saja <strong>tidak cukup</strong> — ada banyak antigen minor lain. Sebelum transfusi, laboratorium wajib melakukan <span class="hl-teal">crossmatching</span>:</p>
+        <div class="crossmatch-steps">
+          <div class="cm-card">
+            <div class="cm-type">Uji Mayor</div>
+            <div class="cm-title">Mayor Crossmatch</div>
+            <div class="cm-desc">Sel darah merah <strong>donor</strong> dicampur dengan plasma <strong>resipien</strong>. Memastikan antibodi resipien tidak menyerang darah donor yang akan diberikan.</div>
+          </div>
+          <div class="cm-card">
+            <div class="cm-type">Uji Minor</div>
+            <div class="cm-title">Minor Crossmatch</div>
+            <div class="cm-desc">Sel darah merah <strong>resipien</strong> dicampur dengan plasma <strong>donor</strong>. Memastikan tidak ada antibodi dalam plasma donor yang bisa merusak darah resipien.</div>
+          </div>
+        </div>
+        <div class="info-box">✅ Jika tidak ada gumpalan di bawah mikroskop setelah kedua uji ini, baru darah dinyatakan aman untuk ditransfusikan.</div>
+      </div>
+    </div>
+
+    <!-- 5. Eritroblastosis Fetalis -->
+    <div class="t-accord" id="accord-erytro">
+      <div class="t-accord-head" onclick="toggleAccord('accord-erytro')">
+        <div class="t-accord-icon pink">🤰</div>
+        <div>
+          <div class="t-accord-num">Bagian 05</div>
+          <div class="t-accord-title">Eritroblastosis Fetalis</div>
+        </div>
+        <div class="t-accord-arrow">▼</div>
+      </div>
+      <div class="t-accord-body">
+        <p>Kasus ketidakcocokan Rhesus sangat krusial dalam kehamilan. Terjadi jika <strong>Ibu Rh−</strong> mengandung <strong>Janin Rh+</strong> (mewarisi gen ayah yang Rh+).</p>
+        <div class="erytro-timeline">
+          <div class="erytro-step">
+            <div class="erytro-left">
+              <div class="erytro-dot s1">1</div>
+              <div class="erytro-vline"></div>
+            </div>
+            <div class="erytro-body">
+              <div class="erytro-title">Kehamilan Pertama — Relatif Aman</div>
+              <div class="erytro-desc">Plasenta biasanya memisahkan darah ibu dan janin. Namun saat <strong>persalinan</strong>, sejumlah kecil darah janin (Rh+) dapat menyeberang ke sirkulasi ibu (Rh−). Ibu mulai menghasilkan antibodi anti-D untuk pertama kalinya (sensitisasi).</div>
+            </div>
+          </div>
+          <div class="erytro-step">
+            <div class="erytro-left">
+              <div class="erytro-dot s2">2</div>
+              <div class="erytro-vline"></div>
+            </div>
+            <div class="erytro-body">
+              <div class="erytro-title">Kehamilan Kedua — Bahaya</div>
+              <div class="erytro-desc">Antibodi anti-D yang sudah terbentuk berukuran sangat kecil (IgG) sehingga <span class="hl-red">dapat menembus plasenta</span>. Jika janin kedua juga Rh+, antibodi ibu akan langsung menyerang dan menghancurkan sel darah merah janin.</div>
+            </div>
+          </div>
+          <div class="erytro-step">
+            <div class="erytro-left">
+              <div class="erytro-dot s3">3</div>
+            </div>
+            <div class="erytro-body">
+              <div class="erytro-title">Dampak — Eritroblastosis Fetalis</div>
+              <div class="erytro-desc">Janin mengalami <strong>anemia berat</strong> karena sel darah merahnya hancur. Akibatnya: penyakit kuning (jaundice), pembengkakan hati dan limpa, kerusakan otak, hingga kematian janin. Kondisi ini disebut <span class="hl-purple">Eritroblastosis Fetalis</span> atau Hemolytic Disease of the Newborn (HDN).</div>
+            </div>
+          </div>
+        </div>
+        <div class="warn-box">🏥 Pencegahan: Setelah persalinan pertama, ibu Rh− diberikan injeksi <strong>RhoGAM (imunoglobulin anti-D)</strong> untuk menghancurkan sel darah merah janin Rh+ sebelum ibu sempat membentuk memori imun, sehingga kehamilan berikutnya aman.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- KUIS ABO -->
+<section id="kuis-abo" style="background: var(--surface);">
+  <div class="section-tag">Uji Materi 04</div>
+  <h2 class="section-title">Kuis <em>Transfusi</em><br>Darah ABO</h2>
+
+  <div class="quiz-layout">
+    <div class="quiz-container">
+
+      <!-- Mode Selector -->
+      <div id="abo-mode-select">
+        <p style="font-size:15px;color:var(--text-muted);line-height:1.8;margin-bottom:28px;max-width:520px;">
+          Pilih kategori soal yang ingin kamu latih, atau langsung kerjakan semua soal sekaligus!
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <button onclick="startAboQuiz('all')" style="background:linear-gradient(135deg,var(--red),#c43530);color:#fff;border:none;padding:13px 24px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 24px rgba(232,69,60,0.3);">
+            🩸 Semua Soal (10)
+          </button>
+          <button onclick="startAboQuiz('abo')" style="background:none;color:var(--text);border:1px solid var(--border);padding:13px 24px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;cursor:pointer;">
+            🅰 Sistem ABO (4 soal)
+          </button>
+          <button onclick="startAboQuiz('rhesus')" style="background:none;color:var(--text);border:1px solid var(--border);padding:13px 24px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;cursor:pointer;">
+            🔬 Rhesus (2 soal)
+          </button>
+          <button onclick="startAboQuiz('compat')" style="background:none;color:var(--text);border:1px solid var(--border);padding:13px 24px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;cursor:pointer;">
+            📊 Kompatibilitas (2 soal)
+          </button>
+          <button onclick="startAboQuiz('erytro')" style="background:none;color:var(--text);border:1px solid var(--border);padding:13px 24px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;cursor:pointer;">
+            🤰 Eritroblastosis (2 soal)
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz In Progress -->
+      <div id="abo-quiz-main" style="display:none;">
+        <div class="quiz-header">
+          <div class="quiz-progress" id="abo-progress"></div>
+          <div class="quiz-meta">
+            <span class="quiz-label">Soal <span id="abo-num">1</span> dari <span id="abo-total">10</span></span>
+            <span class="quiz-score-val" id="abo-score-val">0 / 0</span>
+          </div>
+        </div>
+        <div id="abo-category-badge" style="display:inline-flex;align-items:center;gap:8px;padding:4px 14px;border-radius:100px;background:rgba(255,255,255,0.05);border:1px solid var(--border);font-size:11px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:24px;"></div>
+        <div class="quiz-q" id="abo-q"></div>
+        <div class="quiz-opts" id="abo-opts"></div>
+        <div class="quiz-feedback" id="abo-fb"></div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button class="quiz-next" id="abo-next" onclick="nextAboQ()">Soal Berikutnya →</button>
+          <button id="abo-back-btn" onclick="backToAboMode()" style="display:none;padding:13px 20px;background:none;color:var(--text-muted);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;cursor:pointer;">← Kategori</button>
+        </div>
+      </div>
+
+      <!-- Quiz End -->
+      <div class="quiz-end" id="abo-quiz-end">
+        <div class="quiz-end-ring" id="abo-end-ring">
+          <div class="quiz-end-num" id="abo-end-num">0</div>
+          <div class="quiz-end-of" id="abo-end-of">dari 10</div>
+        </div>
+        <div class="quiz-end-sub" id="abo-end-msg"></div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="quiz-next" onclick="retryAboQuiz()" style="display:inline-block;">↺ Ulangi</button>
+          <button class="quiz-restart" onclick="backToAboMode()">← Pilih Kategori</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Tips -->
+    <div class="quiz-tips">
+      <div class="quiz-tips-title">🩸 Rumus Cepat ABO</div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon" style="background:rgba(232,69,60,0.12);font-size:12px;font-weight:700;color:var(--red);">A</div>
+        <div>Gol. <strong>A</strong> = Antigen A + Antibodi <strong>anti-B</strong></div>
+      </div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon" style="background:rgba(77,166,255,0.12);font-size:12px;font-weight:700;color:var(--blue);">B</div>
+        <div>Gol. <strong>B</strong> = Antigen B + Antibodi <strong>anti-A</strong></div>
+      </div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon" style="background:rgba(167,139,250,0.12);font-size:10px;font-weight:700;color:var(--purple);">AB</div>
+        <div>Gol. <strong>AB</strong> = Antigen A&amp;B + <strong>Tanpa antibodi</strong> → Resipien Universal</div>
+      </div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon" style="background:rgba(45,212,191,0.12);font-size:12px;font-weight:700;color:var(--teal);">O</div>
+        <div>Gol. <strong>O</strong> = Tanpa antigen + Anti-A&amp;B → Donor Universal</div>
+      </div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon r">🔬</div>
+        <div>Rh<strong>−</strong> hanya boleh terima dari Rh<strong>−</strong>. Terima Rh+ = produksi anti-D!</div>
+      </div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon g">🤰</div>
+        <div>Eritroblastosis: Ibu <strong>Rh−</strong> + Janin <strong>Rh+</strong> → Bahaya di kehamilan ke-2+</div>
+      </div>
+      <div style="margin-top:20px;padding:14px;background:var(--surface3);border-radius:8px;text-align:center;">
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">High Score ABO</div>
+        <div style="font-family:var(--font-display);font-size:32px;font-weight:900;color:var(--red);" id="abo-high-score">—</div>
+        <div style="font-size:11px;color:var(--text-muted);">poin terbaik</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KUIS -->
+<section id="kuis">
+  <div class="section-tag">Uji Pemahaman</div>
+  <h2 class="section-title">Kuis —<br><em>Siap</em> Ujian Besok?</h2>
+
+  <div class="quiz-layout">
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <div class="quiz-progress" id="quiz-progress"></div>
+        <div class="quiz-meta">
+          <span class="quiz-label">Pertanyaan <span id="quiz-num">1</span> dari 10</span>
+          <span class="quiz-score-val" id="quiz-score-val">0 / 0</span>
+        </div>
+      </div>
+
+      <div id="quiz-main">
+        <div class="quiz-q" id="quiz-q"></div>
+        <div class="quiz-opts" id="quiz-opts"></div>
+        <div class="quiz-feedback" id="quiz-fb"></div>
+        <button class="quiz-next" id="quiz-next" onclick="nextQ()">Soal Berikutnya →</button>
+      </div>
+
+      <div class="quiz-end" id="quiz-end">
+        <div class="quiz-end-ring" id="quiz-end-ring">
+          <div class="quiz-end-num" id="qe-num">0</div>
+          <div class="quiz-end-of">dari 10</div>
+        </div>
+        <div class="quiz-end-sub" id="qe-msg"></div>
+        <button class="quiz-restart" onclick="startQuiz()">↺ &nbsp;Ulangi Kuis</button>
+      </div>
+    </div>
+
+    <div class="quiz-tips">
+      <div class="quiz-tips-title">💡 Tips Ujian</div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon g">✅</div>
+        <div>Ingat: <strong>Bilik Kiri</strong> adalah ruang paling tebal karena memompa ke seluruh tubuh.</div>
+      </div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon r">⚠️</div>
+        <div><strong>Pengecualian kunci:</strong> Arteri Pulmonalis bawa CO₂, Vena Pulmonalis bawa O₂.</div>
+      </div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon p">🧠</div>
+        <div>Trikuspidalis = <strong>3 daun</strong> (tri = tiga), Bikuspidalis = <strong>2 daun</strong> (bi = dua).</div>
+      </div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon g">🔄</div>
+        <div>Peredaran <strong>kecil</strong> = jantung ↔ paru-paru. Peredaran <strong>besar</strong> = jantung ↔ seluruh tubuh.</div>
+      </div>
+      <div class="quiz-tip-item">
+        <div class="quiz-tip-icon r">❤️</div>
+        <div>Kapiler berdinding <strong>1 lapis sel</strong> — paling tipis, tempat pertukaran O₂ dan CO₂ ke sel.</div>
+      </div>
+      <div style="margin-top:24px;padding:16px;background:var(--surface3);border-radius:8px;text-align:center;">
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Skor Tertinggi</div>
+        <div style="font-family:var(--font-display);font-size:36px;font-weight:900;color:var(--teal);" id="high-score">—</div>
+        <div style="font-size:11px;color:var(--text-muted);">dari 10 soal</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-bg"></div>
+  <div class="footer-top">
+    <div class="footer-brand-section">
+      <div class="footer-brand">Kardia</div>
+      <p class="footer-tagline">Platform belajar interaktif untuk memahami sistem peredaran darah manusia. Cocok untuk persiapan ujian Biologi SMP.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Materi</div>
+      <div class="footer-links">
+        <a href="#jantung">Jantung & Ruang Jantung</a>
+        <a href="#komponen">Komponen Darah</a>
+        <a href="#pembuluh">Pembuluh Darah</a>
+        <a href="#alur">Alur Peredaran</a>
+        <a href="#kuis">Kuis Interaktif</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Pembuat</div>
+      <div class="footer-creator">
+        <div class="footer-creator-label">Dibuat oleh</div>
+        <div class="footer-creator-name">Muh Syahrir Hamdani</div>
+        <div class="footer-creator-role">Biologi · Kelas 8</div>
+        <div class="footer-creator-badge">
+          <span>❤️</span>
+          Kardia Project
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-copy">
+      © 2025 <span>Kardia</span> — Sistem Peredaran Darah Manusia. Dibuat oleh <span>Muh Syahrir Hamdani</span>.
+    </div>
+    <div style="font-size:12px;color:var(--text-dim);">
+      Biologi SMP · Kelas 8
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===================== ACCORDION TRANSFUSI ===================== */
+function toggleAccord(id) {
+  const el = document.getElementById(id);
+  const isOpen = el.classList.contains('open');
+  el.classList.toggle('open', !isOpen);
+}
+
+/* ===================== KUIS ABO ===================== */
+const aboQuestions = [
+  // --- Sistem ABO ---
+  { cat:'abo', catLabel:'Sistem ABO', q:'Golongan darah A memiliki antigen dan antibodi apa?',
+    opts:['Antigen A, Antibodi Anti-A','Antigen B, Antibodi Anti-A','Antigen A, Antibodi Anti-B','Antigen A & B, tanpa antibodi'],
+    ans:2, exp:'Golongan A memiliki Antigen A pada eritrosit dan Antibodi Anti-B di plasma. Antibodinya selalu kebalikan dari antigennya.' },
+  { cat:'abo', catLabel:'Sistem ABO', q:'Mengapa golongan darah O disebut "Donor Universal"?',
+    opts:['Karena memiliki semua antigen','Karena tidak memiliki antigen A maupun B pada eritrosit','Karena tidak memiliki antibodi apapun','Karena darahnya paling banyak'],
+    ans:1, exp:'Golongan O tidak memiliki antigen A maupun B, sehingga eritrositnya "polos" dan tidak diserang oleh antibodi resipien manapun.' },
+  { cat:'abo', catLabel:'Sistem ABO', q:'Apa yang dimaksud "aglutinasi" dalam konteks transfusi darah?',
+    opts:['Penyerapan oksigen ke dalam darah','Penggumpalan darah akibat reaksi antigen-antibodi','Proses pembekuan luka di kulit','Produksi sel darah merah baru'],
+    ans:1, exp:'Aglutinasi adalah penggumpalan eritrosit yang terjadi ketika antigen donor bertemu antibodi resipien yang sejenis — sangat berbahaya dan bisa mengancam jiwa.' },
+  { cat:'abo', catLabel:'Sistem ABO', q:'Golongan darah AB dijuluki "Resipien Universal" karena...',
+    opts:['Memiliki antigen terbanyak','Tidak memiliki antigen sama sekali','Tidak memiliki antibodi anti-A maupun anti-B dalam plasma','Dapat mendonorkan ke semua golongan'],
+    ans:2, exp:'AB tidak memiliki antibodi anti-A dan anti-B di plasma, sehingga tidak bisa menyerang antigen dari golongan manapun. Ia bisa menerima sel darah merah dari semua golongan.' },
+  // --- Sistem Rhesus ---
+  { cat:'rhesus', catLabel:'Sistem Rhesus', q:'Seseorang Rh− menerima transfusi dari donor Rh+. Apa yang terjadi?',
+    opts:['Tidak ada masalah karena ABO-nya sama','Tubuh resipien akan membentuk antibodi anti-D','Darah langsung beredar normal','Resipien menjadi Rh+ permanen'],
+    ans:1, exp:'Orang Rh− tidak punya antigen D. Jika menerima darah Rh+, tubuh menganggap antigen D sebagai benda asing dan membentuk antibodi anti-D. Jika transfusi terulang, bisa terjadi aglutinasi.' },
+  { cat:'rhesus', catLabel:'Sistem Rhesus', q:'Orang dengan Rh+ dapat menerima darah dari golongan...',
+    opts:['Hanya dari Rh+ saja','Hanya dari Rh− saja','Dari Rh+ maupun Rh−','Tidak bisa menerima transfusi'],
+    ans:2, exp:'Orang Rh+ sudah memiliki antigen D. Menerima darah Rh+ aman (sama-sama punya antigen D). Menerima Rh− juga aman karena tidak ada antigen baru yang bisa memicu reaksi.' },
+  // --- Kompatibilitas ---
+  { cat:'compat', catLabel:'Kompatibilitas', q:'Pasien bergolongan B Rh+ membutuhkan darah. Donor mana yang TIDAK boleh diberikan?',
+    opts:['B Rh+','O Rh−','O Rh+','A Rh+'],
+    ans:3, exp:'Golongan A memiliki antigen A. Pasien B memiliki antibodi anti-A, sehingga menerima golongan A akan menyebabkan aglutinasi. A Rh+ tidak kompatibel dengan B Rh+.' },
+  { cat:'compat', catLabel:'Kompatibilitas', q:'Donor universal yang bisa mendonorkan ke SEMUA golongan darah adalah...',
+    opts:['AB Rh+','AB Rh−','O Rh+','O Rh−'],
+    ans:3, exp:'O Rh− tidak memiliki antigen A, B, maupun D — eritrositnya benar-benar "kosong". Karena itu bisa diterima oleh resipien dengan golongan darah apapun dalam kondisi darurat.' },
+  // --- Eritroblastosis ---
+  { cat:'erytro', catLabel:'Eritroblastosis Fetalis', q:'Eritroblastosis Fetalis PALING MUNGKIN terjadi pada kombinasi...',
+    opts:['Ibu A+ dan Janin B+','Ibu Rh− dan Janin Rh+ (kehamilan kedua)','Ibu AB− dan Janin O+','Ibu O+ dan Janin A+'],
+    ans:1, exp:'Eritroblastosis terjadi karena ibu Rh− yang tersensitisasi (dari kehamilan pertama) membentuk antibodi anti-D yang menembus plasenta dan menghancurkan eritrosit janin Rh+ pada kehamilan berikutnya.' },
+  { cat:'erytro', catLabel:'Eritroblastosis Fetalis', q:'Fungsi injeksi RhoGAM pada ibu Rh− setelah persalinan pertama adalah...',
+    opts:['Mengubah golongan darah ibu menjadi Rh+','Menghancurkan eritrosit janin Rh+ sebelum ibu membentuk memori imun anti-D','Meningkatkan produksi eritrosit ibu','Mencegah janin mewarisi gen Rh+'],
+    ans:1, exp:'RhoGAM (imunoglobulin anti-D) menghancurkan eritrosit janin Rh+ yang masuk ke tubuh ibu sebelum sistem imun ibu sempat "mengingat" antigen D, sehingga kehamilan berikutnya aman dari eritroblastosis.' },
+];
+
+const aboCatMap = { abo:'🅰 Sistem ABO', rhesus:'🔬 Sistem Rhesus', compat:'📊 Kompatibilitas', erytro:'🤰 Eritroblastosis', all:'🩸 Semua Soal' };
+let aboPool = [], aboIdx = 0, aboScore = 0, aboAnswered = false, aboCurrentCat = 'all', aboHighScore = 0;
+
+function startAboQuiz(cat) {
+  aboCurrentCat = cat;
+  aboPool = cat === 'all' ? [...aboQuestions] : aboQuestions.filter(q => q.cat === cat);
+  // shuffle
+  for (let i = aboPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [aboPool[i], aboPool[j]] = [aboPool[j], aboPool[i]];
+  }
+  aboIdx = 0; aboScore = 0; aboAnswered = false;
+  document.getElementById('abo-mode-select').style.display = 'none';
+  document.getElementById('abo-quiz-main').style.display = 'block';
+  document.getElementById('abo-quiz-end').style.display = 'none';
+  document.getElementById('abo-total').textContent = aboPool.length;
+  document.getElementById('abo-back-btn').style.display = 'none';
+  renderAboQ();
+}
+
+function renderAboQ() {
+  const q = aboPool[aboIdx];
+  document.getElementById('abo-num').textContent = aboIdx + 1;
+  document.getElementById('abo-score-val').textContent = aboScore + ' / ' + aboIdx;
+  document.getElementById('abo-category-badge').textContent = '📌 ' + q.catLabel;
+  // progress bar
+  document.getElementById('abo-progress').innerHTML = aboPool.map((_, i) =>
+    `<div class="quiz-dot ${i < aboIdx ? 'done' : i === aboIdx ? 'current' : ''}"></div>`
+  ).join('');
+  document.getElementById('abo-q').textContent = q.q;
+  document.getElementById('abo-opts').innerHTML = q.opts.map((o, i) =>
+    `<button class="quiz-opt" id="abo-o${i}" onclick="answerAbo(${i})">` +
+    `<span class="opt-letter">${String.fromCharCode(65 + i)}</span>${o}</button>`
+  ).join('');
+  const fb = document.getElementById('abo-fb');
+  fb.style.display = 'none'; fb.className = 'quiz-feedback';
+  document.getElementById('abo-next').style.display = 'none';
+  aboAnswered = false;
+}
+
+function answerAbo(i) {
+  if (aboAnswered) return;
+  aboAnswered = true;
+  const q = aboPool[aboIdx];
+  const correct = i === q.ans;
+  if (correct) aboScore++;
+  document.getElementById('abo-score-val').textContent = aboScore + ' / ' + (aboIdx + 1);
+  q.opts.forEach((_, j) => {
+    const b = document.getElementById('abo-o' + j);
+    if (j === q.ans) b.classList.add('correct');
+    else if (j === i && !correct) b.classList.add('wrong');
+    b.disabled = true;
+  });
+  const fb = document.getElementById('abo-fb');
+  fb.style.display = 'block';
+  fb.className = 'quiz-feedback ' + (correct ? 'correct' : 'wrong');
+  fb.innerHTML = (correct ? '<strong>✅ Benar!</strong> ' : '<strong>❌ Kurang tepat.</strong> ') + q.exp;
+  aboIdx++;
+  // rebuild progress
+  document.getElementById('abo-progress').innerHTML = aboPool.map((_, k) =>
+    `<div class="quiz-dot ${k < aboIdx ? 'done' : k === aboIdx ? 'current' : ''}"></div>`
+  ).join('');
+  const next = document.getElementById('abo-next');
+  next.style.display = 'inline-block';
+  next.textContent = aboIdx < aboPool.length ? 'Soal Berikutnya →' : 'Lihat Hasil 🎯';
+}
+
+function nextAboQ() {
+  if (aboIdx >= aboPool.length) { showAboEnd(); return; }
+  renderAboQ();
+}
+
+function showAboEnd() {
+  document.getElementById('abo-quiz-main').style.display = 'none';
+  const end = document.getElementById('abo-quiz-end');
+  end.style.display = 'block';
+  document.getElementById('abo-end-num').textContent = aboScore;
+  document.getElementById('abo-end-of').textContent = 'dari ' + aboPool.length;
+  const pct = (aboScore / aboPool.length) * 100;
+  document.getElementById('abo-end-ring').style.setProperty('--score-pct', pct + '%');
+  const ratio = aboScore / aboPool.length;
+  const msgs = [
+    'Jangan menyerah! Baca lagi materi transfusi darah ya. 📚',
+    'Lumayan! Coba ulangi khusus kategori yang salah. 💪',
+    'Bagus sekali! Hampir sempurna — sekali lagi pasti bisa! 👍',
+    '🎉 Sempurna! Kamu benar-benar menguasai materi transfusi darah!'
+  ];
+  document.getElementById('abo-end-msg').textContent = msgs[ratio < 0.4 ? 0 : ratio < 0.7 ? 1 : ratio < 1 ? 2 : 3];
+  if (aboScore > aboHighScore) {
+    aboHighScore = aboScore;
+    document.getElementById('abo-high-score').textContent = aboHighScore;
+  }
+}
+
+function retryAboQuiz() { startAboQuiz(aboCurrentCat); }
+
+function backToAboMode() {
+  document.getElementById('abo-mode-select').style.display = 'block';
+  document.getElementById('abo-quiz-main').style.display = 'none';
+  document.getElementById('abo-quiz-end').style.display = 'none';
+}
+
+/* ===================== SIMULATOR TRANSFUSI ===================== */
+function runTransfusionSimulation() {
+  const donor = document.getElementById('ts-donor').value;
+  const resipien = document.getElementById('ts-resipien').value;
+  
+  const donorABO = donor.slice(0, -1);
+  const donorRh = donor.slice(-1);
+  
+  const resipienABO = resipien.slice(0, -1);
+  const resipienRh = resipien.slice(-1);
+  
+  let isCompatible = true;
+  let clashReason = "";
+  
+  if (donorABO === 'A' && (resipienABO === 'B' || resipienABO === 'O')) {
+    isCompatible = false;
+    clashReason = "Anti-A menyerang Antigen A";
+  }
+  if (donorABO === 'B' && (resipienABO === 'A' || resipienABO === 'O')) {
+    isCompatible = false;
+    clashReason = "Anti-B menyerang Antigen B";
+  }
+  if (donorABO === 'AB' && resipienABO !== 'AB') {
+    isCompatible = false;
+    if (resipienABO === 'A') clashReason = "Anti-B menyerang Antigen B";
+    else if (resipienABO === 'B') clashReason = "Anti-A menyerang Antigen A";
+    else clashReason = "Anti-A & Anti-B menyerang Antigen A & B";
+  }
+  
+  if (donorRh === '+' && resipienRh === '-') {
+    isCompatible = false;
+    clashReason += (clashReason ? "<br>" : "") + "Anti-D menyerang Antigen D";
+  }
+  
+  simulateAnimation(donor, resipien, isCompatible, clashReason);
+}
+
+function simulateAnimation(donor, resipien, isCompatible, clashReason) {
+  const btn = document.querySelector('.ts-btn');
+  btn.disabled = true;
+  btn.style.opacity = '0.5';
+  
+  const canvas = document.getElementById('ts-canvas');
+  // clear items
+  canvas.querySelectorAll('.ts-item').forEach(e => e.remove());
+  
+  // hide logic
+  const rb = document.getElementById('ts-result');
+  rb.className = 'ts-result-box'; // reset
+  canvas.style.backgroundColor = 'rgba(0,0,0,0.3)';
+  
+  const h = canvas.offsetHeight - 40;
+  
+  // Create donor cells
+  for (let i = 0; i < 9; i++) {
+    const dCell = document.createElement('div');
+    dCell.className = 'ts-cell ts-item';
+    dCell.textContent = donor;
+    dCell.style.top = (20 + Math.random() * h) + 'px';
+    
+    if (isCompatible) {
+      dCell.style.animation = `flowRightCompat ${2 + Math.random()}s linear forwards`;
+      dCell.style.animationDelay = (i * 0.2) + 's';
+    } else {
+      const ox = (Math.random() * 40 - 20) + 'px';
+      const oy = (Math.random() * 40 - 20) + 'px';
+      dCell.style.setProperty('--ox', ox);
+      dCell.style.setProperty('--oy', oy);
+      dCell.style.animation = `flowRightIncompat 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, vibrateClump 0.3s linear 1.2s infinite`;
+      dCell.style.animationDelay = (Math.random() * 0.3) + 's';
+    }
+    canvas.appendChild(dCell);
+  }
+  
+  // Create recipient antibodies if incompatible (or just some random friendly ones if compatible)
+  const numAb = isCompatible ? 2 : 8;
+  for (let i = 0; i < numAb; i++) {
+    const aBody = document.createElement('div');
+    aBody.className = 'ts-antibody ts-item';
+    aBody.innerHTML = 'Y';
+    aBody.style.top = (20 + Math.random() * h) + 'px';
+    
+    if (isCompatible) {
+      aBody.style.color = 'var(--text-dim)';
+      aBody.style.animation = `flowLeftCompat ${2.5 + Math.random()}s linear forwards`;
+      aBody.style.animationDelay = (i * 0.4) + 's';
+    } else {
+      const ox = (Math.random() * 40 - 20) + 'px';
+      const oy = (Math.random() * 40 - 20) + 'px';
+      const rot = (Math.random() * 360) + 'deg';
+      aBody.style.setProperty('--ox', ox);
+      aBody.style.setProperty('--oy', oy);
+      aBody.style.setProperty('--rot', rot);
+      aBody.style.animation = `flowLeftIncompat 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, vibrateClump 0.3s linear 1.2s infinite`;
+      aBody.style.animationDelay = (Math.random() * 0.3) + 's';
+    }
+    canvas.appendChild(aBody);
+  }
+  
+  setTimeout(() => {
+    if (isCompatible) {
+      rb.innerHTML = "✅ Transfusi Aman (Kompatibel)";
+      rb.classList.add('ts-rb-success', 'show');
+    } else {
+      rb.innerHTML = "❌ <strong>Aglutinasi!</strong><br><span style='font-weight:400;font-size:11px'>" + clashReason + "</span>";
+      rb.classList.add('ts-rb-fail', 'show');
+      canvas.style.backgroundColor = "rgba(232,69,60,0.15)";
+      setTimeout(() => { canvas.style.backgroundColor = "rgba(0,0,0,0.3)"; }, 150);
+      setTimeout(() => { canvas.style.backgroundColor = "rgba(232,69,60,0.2)"; }, 300);
+      setTimeout(() => { canvas.style.backgroundColor = "rgba(0,0,0,0.3)"; }, 450);
+    }
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  }, isCompatible ? 2800 : 1600);
+}
+
+/* ===================== HAMBURGER MENU ===================== */
+const hamburger = document.getElementById('hamburger');
+const mobileNav = document.getElementById('mobile-nav');
+
+function toggleMenu(forceClose) {
+  const isOpen = hamburger.classList.contains('open');
+  const shouldClose = forceClose !== undefined ? forceClose : isOpen;
+  hamburger.classList.toggle('open', !shouldClose);
+  mobileNav.classList.toggle('open', !shouldClose);
+  hamburger.setAttribute('aria-expanded', String(!shouldClose));
+  document.body.style.overflow = shouldClose ? '' : 'hidden';
+}
+
+hamburger.addEventListener('click', () => toggleMenu());
+
+// Close on link click
+document.querySelectorAll('.mobile-nav-link').forEach(link => {
+  link.addEventListener('click', () => toggleMenu(true));
+});
+
+// Close on background tap (outside the inner nav)
+mobileNav.addEventListener('click', (e) => {
+  if (e.target === mobileNav) toggleMenu(true);
+});
+
+// Close on Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') toggleMenu(true);
+});
+
+/* ===================== NAVBAR SCROLL ===================== */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ===================== SCROLL REVEAL ===================== */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+/* ===================== CHAMBER DATA ===================== */
+const chamberData = {
+  sr: {
+    title: 'Serambi Kanan (Atrium Dexter)',
+    text: 'Menerima darah kaya <span class="hl">CO₂ dari seluruh tubuh</span> melalui <span class="hl">Vena Cava Superior</span> (dari kepala dan lengan atas) dan <span class="hl">Vena Cava Inferior</span> (dari badan dan kaki). Kemudian meneruskan darah ke Bilik Kanan melalui Katup Trikuspidalis. Dindingnya tipis karena hanya mendorong darah ke bilik yang berdekatan.'
+  },
+  sl: {
+    title: 'Serambi Kiri (Atrium Sinister)',
+    text: 'Menerima darah kaya <span class="hl">O₂ dari paru-paru</span> melalui <span class="hl">4 Vena Pulmonalis</span> (2 dari paru kanan, 2 dari paru kiri). Kemudian meneruskan darah ke Bilik Kiri melalui Katup Mitral (Bikuspidalis). Ini adalah akhir dari peredaran kecil dan awal dari peredaran besar.'
+  },
+  br: {
+    title: 'Bilik Kanan (Ventrikel Dexter)',
+    text: 'Menerima darah dari Serambi Kanan, lalu <span class="hl">memompa ke paru-paru</span> melalui <span class="hl">Arteri Pulmonalis</span>. Dindingnya lebih tipis dibanding bilik kiri karena jarak yang ditempuh lebih dekat. Merupakan awal dari peredaran darah kecil (pulmonal).'
+  },
+  bl: {
+    title: 'Bilik Kiri (Ventrikel Sinister) ★',
+    text: 'Bagian <span class="hl">terkuat dengan dinding paling tebal</span> di antara semua ruang jantung. Memompa darah kaya O₂ ke <span class="hl">seluruh tubuh melalui Aorta</span>. Tekanan yang dihasilkan sangat besar karena harus menjangkau semua jaringan dari ujung kepala hingga ujung kaki.'
+  }
+};
+
+const katupData = [
+  'Katup Trikuspidalis memiliki <strong style="color:var(--text)">3 daun katup</strong>. Terletak antara serambi kanan dan bilik kanan. Terbuka saat darah mengalir dari serambi ke bilik, menutup saat bilik berkontraksi agar darah tidak kembali balik ke serambi.',
+  'Katup Mitral (Bikuspidalis) memiliki <strong style="color:var(--text)">2 daun katup</strong>. Terletak antara serambi kiri dan bilik kiri. Cara kerjanya sama dengan trikuspidalis namun di sisi kiri jantung. Kerusakan katup ini menyebabkan "murmur" jantung.',
+  'Katup Semilunaris berbentuk seperti <strong style="color:var(--text)">bulan sabit (semilunar)</strong>. Ada 2 jenis: Katup Aorta (di pangkal Aorta) dan Katup Pulmonal (di pangkal Arteri Pulmonalis). Berfungsi mencegah darah kembali ke bilik setelah dipompa keluar.'
+];
+
+function selectChamber(key) {
+  document.querySelectorAll('.chamber-card').forEach(c => c.classList.remove('active'));
+  const map = { sr: 0, sl: 1, br: 2, bl: 3 };
+  document.querySelectorAll('.chamber-card')[map[key]].classList.add('active');
+  const detail = document.getElementById('chamber-detail');
+  detail.style.opacity = '0';
+  detail.style.transform = 'translateY(8px)';
+  setTimeout(() => {
+    document.getElementById('cd-title').textContent = chamberData[key].title;
+    document.getElementById('cd-text').innerHTML = chamberData[key].text;
+    detail.style.transition = 'all 0.3s ease';
+    detail.style.opacity = '1';
+    detail.style.transform = 'translateY(0)';
+  }, 150);
+}
+
+function showKatupInfo(i) {
+  const el = document.getElementById('katup-info');
+  el.style.display = 'block';
+  el.innerHTML = katupData[i];
+}
+
+/* ===================== VESSEL TABS ===================== */
+function vesselTab(btn, type) {
+  document.querySelectorAll('.vessel-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cards = ['arteri', 'vena', 'kapiler'];
+  cards.forEach(c => {
+    const el = document.getElementById('vc-' + c);
+    el.style.display = (type === 'all' || type === c) ? 'block' : 'none';
+  });
+}
+
+/* ===================== ALUR TABS ===================== */
+function switchAlur(btn, type) {
+  document.querySelectorAll('.alur-btn').forEach(b => b.classList.remove('active', 'active-blue'));
+  if (type === 'besar') btn.classList.add('active-blue');
+  else btn.classList.add('active');
+  document.querySelectorAll('.alur-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('alur-' + type).classList.add('active');
+}
+
+/* ===================== QUIZ ===================== */
+const questions = [
+  { q: 'Ruang jantung mana yang memiliki dinding otot paling tebal?', opts: ['Serambi Kanan', 'Bilik Kanan', 'Serambi Kiri', 'Bilik Kiri'], ans: 3, exp: 'Bilik Kiri (Ventrikel Sinister) harus memompa darah ke seluruh tubuh melalui Aorta, sehingga membutuhkan otot paling tebal dan kuat.' },
+  { q: 'Katup apakah yang terletak antara serambi kanan dan bilik kanan?', opts: ['Katup Mitral', 'Katup Bikuspidalis', 'Katup Trikuspidalis', 'Katup Semilunaris'], ans: 2, exp: 'Katup Trikuspidalis (memiliki 3 daun katup) terletak di antara serambi kanan dan bilik kanan. "Tri" berarti tiga.' },
+  { q: 'Pembuluh darah apa yang membawa darah kaya O₂ dari paru-paru ke jantung?', opts: ['Arteri Pulmonalis', 'Vena Cava', 'Vena Pulmonalis', 'Aorta'], ans: 2, exp: 'Vena Pulmonalis adalah pengecualian penting: vena ini membawa darah kaya O₂ dari paru-paru ke serambi kiri. Ada 4 buah vena pulmonalis.' },
+  { q: 'Apa fungsi utama kapiler dalam sistem peredaran darah?', opts: ['Memompa darah ke seluruh tubuh', 'Pertukaran O₂, CO₂, dan nutrisi langsung ke sel', 'Menyaring racun dari darah', 'Menyimpan darah cadangan'], ans: 1, exp: 'Kapiler berdinding hanya 1 lapis sel (sangat tipis) sehingga memungkinkan pertukaran zat secara langsung antara darah dan sel-sel tubuh melalui difusi.' },
+  { q: 'Peredaran darah kecil (pulmonal) melibatkan organ apa selain jantung?', opts: ['Hati', 'Ginjal', 'Paru-paru', 'Limpa'], ans: 2, exp: 'Peredaran kecil adalah jalur dari jantung ke paru-paru dan kembali ke jantung. Tujuannya pertukaran O₂ dan CO₂ di alveolus paru-paru.' },
+  { q: 'Pembuluh darah mana yang memiliki banyak katup di sepanjang dindingnya?', opts: ['Arteri', 'Vena', 'Kapiler', 'Aorta'], ans: 1, exp: 'Vena memiliki banyak katup di sepanjangnya untuk mencegah darah mengalir balik. Hal ini diperlukan karena tekanan aliran darah di vena sangat lemah.' },
+  { q: 'Darah dari bilik kanan dipompa ke mana?', opts: ['Seluruh tubuh via Aorta', 'Paru-paru via Arteri Pulmonalis', 'Serambi kiri via Vena Pulmonalis', 'Hati via Vena Porta'], ans: 1, exp: 'Bilik kanan memompa darah kaya CO₂ ke paru-paru melalui Arteri Pulmonalis. Ini adalah awal dari peredaran darah kecil (pulmonal).' },
+  { q: 'Sekat yang memisahkan jantung kiri dan kanan disebut?', opts: ['Endokardium', 'Miokardium', 'Septum', 'Perikardium'], ans: 2, exp: 'Septum adalah sekat tebal yang memisahkan sisi kanan (mengalirkan CO₂) dan sisi kiri (mengalirkan O₂) jantung agar darah tidak bercampur.' },
+  { q: 'Pembuluh darah dengan dinding hanya 1 lapis sel adalah?', opts: ['Arteri', 'Vena', 'Kapiler', 'Aorta'], ans: 2, exp: 'Kapiler (pembuluh rambut) berdinding sangat tipis, hanya 1 lapis sel endotelium. Dinding yang tipis ini memungkinkan pertukaran zat antara darah dan sel.' },
+  { q: 'Melalui pembuluh apa darah kaya CO₂ masuk ke serambi kanan?', opts: ['Aorta', 'Vena Pulmonalis', 'Arteri Pulmonalis', 'Vena Cava'], ans: 3, exp: 'Vena Cava Superior (dari kepala/lengan) dan Vena Cava Inferior (dari badan/kaki) membawa semua darah kaya CO₂ dari tubuh kembali ke serambi kanan.' }
+];
+
+let qi = 0, score = 0, answered = false, highScore = 0;
+
+function buildProgress() {
+  const el = document.getElementById('quiz-progress');
+  el.innerHTML = questions.map((_, i) =>
+    `<div class="quiz-dot ${i < qi ? 'done' : i === qi ? 'current' : ''}"></div>`
+  ).join('');
+  document.getElementById('quiz-num').textContent = Math.min(qi + 1, questions.length);
+}
+
+function renderQ() {
+  document.getElementById('quiz-main').style.display = 'block';
+  document.getElementById('quiz-end').style.display = 'none';
+  buildProgress();
+  const q = questions[qi];
+  document.getElementById('quiz-q').textContent = q.q;
+  document.getElementById('quiz-opts').innerHTML = q.opts.map((o, i) =>
+    `<button class="quiz-opt" id="qo-${i}" onclick="answer(${i})">` +
+    `<span class="opt-letter">${String.fromCharCode(65 + i)}</span>${o}</button>`
+  ).join('');
+  document.getElementById('quiz-fb').style.display = 'none';
+  document.getElementById('quiz-next').style.display = 'none';
+  document.getElementById('quiz-score-val').textContent = score + ' / ' + qi;
+  answered = false;
+}
+
+function answer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qi];
+  const correct = i === q.ans;
+  if (correct) score++;
+  document.getElementById('quiz-score-val').textContent = score + ' / ' + (qi + 1);
+  for (let j = 0; j < q.opts.length; j++) {
+    const b = document.getElementById('qo-' + j);
+    if (j === q.ans) b.classList.add('correct');
+    else if (j === i && !correct) b.classList.add('wrong');
+    b.disabled = true;
+  }
+  const fb = document.getElementById('quiz-fb');
+  fb.style.display = 'block';
+  fb.className = 'quiz-feedback ' + (correct ? 'correct' : 'wrong');
+  fb.innerHTML = (correct ? '<strong>✅ Benar!</strong> ' : '<strong>❌ Belum tepat.</strong> ') + q.exp;
+  qi++;
+  const next = document.getElementById('quiz-next');
+  next.style.display = 'inline-block';
+  next.textContent = qi < questions.length ? 'Soal Berikutnya →' : 'Lihat Hasil 🎯';
+  buildProgress();
+}
+
+function nextQ() {
+  if (qi >= questions.length) { showEnd(); return; }
+  renderQ();
+}
+
+function showEnd() {
+  document.getElementById('quiz-main').style.display = 'none';
+  const end = document.getElementById('quiz-end');
+  end.style.display = 'block';
+  document.getElementById('qe-num').textContent = score;
+  const pct = (score / questions.length) * 100;
+  document.getElementById('quiz-end-ring').style.setProperty('--score-pct', pct + '%');
+  const msgs = [
+    'Jangan menyerah! Pelajari kembali materinya dengan penuh semangat. 📚',
+    'Lumayan! Masih ada beberapa konsep yang perlu diperkuat. 💪',
+    'Bagus sekali! Kamu hampir siap — tinggal sedikit lagi. 👍',
+    'Luar biasa! Kamu sudah sangat siap menghadapi ujian besok! 🎉'
+  ];
+  document.getElementById('qe-msg').textContent = msgs[score < 4 ? 0 : score < 7 ? 1 : score < 9 ? 2 : 3];
+  if (score > highScore) {
+    highScore = score;
+    document.getElementById('high-score').textContent = highScore;
+  }
+}
+
+function startQuiz() {
+  qi = 0; score = 0; answered = false;
+  renderQ();
+}
+
+startQuiz();
+</script>
+</body>
+</html>
